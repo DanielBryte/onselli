@@ -1,98 +1,55 @@
 import Link from 'next/link';
-import { ArrowRight, Sparkles, Trophy, Users, Zap } from 'lucide-react';
+import { ArrowRight, Check, ChevronDown, Compass, LayoutTemplate, Megaphone, Sparkles, Users, WalletCards } from 'lucide-react';
 import Header from '../components/Header';
 import Logo from '../components/Logo';
 
 export const metadata = {
-  title: 'Onselli 14-Day Creator Launch Challenge | Onselli',
-  description:
-    'Turn what you know into your first $1,000 online. A guided 14-day sprint to package your knowledge, launch your storefront, and get your first paying students.',
+  title: '30 Days. One Idea. Your First Offer. | Onselli',
+  description: 'A practical 30-day creator challenge to turn your skill, knowledge or idea into a market-ready offer and a potential income stream.',
 };
 
-const challengeSteps = [
-  { day: 'Days 1-3', title: 'Define Your High-Value Knowledge', desc: 'Identify the exact problem you solve, map your target audience, and outline your core offer.' },
-  { day: 'Days 4-7', title: 'Package Your Course or Digital Product', desc: 'Structure your lessons, create actionable templates or record your masterclass with zero fluff.' },
-  { day: 'Days 8-10', title: 'Launch Your Branded Storefront', desc: 'Set up your Onselli link-in-bio storefront, configure multi-currency payments, and write clear offer copy.' },
-  { day: 'Days 11-14', title: 'Get Your First 10 Paying Customers', desc: 'Execute the organic launch strategy to your existing audience or social followers and make your first sales.' },
+const paymentLink = 'https://checkout.bachs.io/pay/pl_2d155390c61c';
+const phases = [
+  { number: '01–02', days: 'Days 1–15', title: 'Find and build your offer', text: 'Choose what to monetize, define who it is for, create the first version and set a clear price.', color: 'bg-[#e3f6a7]' },
+  { number: '03', days: 'Days 16–23', title: 'Get it seen', text: 'Use the marketing resources to generate leads and build interest, organically or paid.', color: 'bg-[#ffd9ef]' },
+  { number: '04', days: 'Days 24–30', title: 'Launch and sell', text: 'Publish your storefront, share your offer and build a repeatable path to future sales.', color: 'bg-[#d9f1ff]' },
+];
+const work = [
+  ['01', 'Discover what you can monetize', 'Find the skill, knowledge, experience or idea that can solve a real problem.', Compass],
+  ['02', 'Identify your audience', 'Get specific about who you are helping and what they need from you.', Users],
+  ['03', 'Create your first offer', 'Build an ebook, course, template, consultation, service or digital product.', LayoutTemplate],
+  ['04', 'Develop your pricing', 'Package your value into a clear offer with pricing that makes sense.', WalletCards],
+  ['05', 'Build your storefront', 'Set up your Onselli page so people can understand and buy your offer.', Sparkles],
+  ['06', 'Market and sell', 'Use practical organic and paid strategies to reach people and make earnings as you progress.', Megaphone],
+];
+const included = ['30 days of guided activities', 'Digital product creation workbook', 'Practical templates and resources', 'Organic and paid marketing resources', 'WhatsApp accountability community', 'Weekly live sessions', 'Final creator masterclass'];
+const faqs = [
+  ['Do I need an existing business?', 'No. You can join with an idea, a skill or simply a problem you want to solve. You do not need a finished product.'],
+  ['I already have a digital product. Can I join?', 'Yes. Start at the phase that matches where you are. Use the storefront, marketing and selling resources to get your existing product in front of buyers.'],
+  ['Can I join after the challenge starts?', 'Yes. The calendar stays fixed, but you can join the phase you need and use the remaining activities to move your offer forward.'],
+  ['Will I definitely make money?', 'No income is guaranteed. The challenge gives you the structure, tools and community to build an offer and create better chances to sell it.'],
 ];
 
+function JoinButton({ label = 'Join the challenge', dark = false, className = '' }: { label?: string; dark?: boolean; className?: string }) {
+  return <a href={paymentLink} target="_blank" rel="noreferrer" className={`group inline-flex min-h-[54px] items-center justify-center gap-3 rounded-full px-7 text-sm font-extrabold transition hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${dark ? 'bg-display text-white hover:bg-display-strong' : 'bg-brand text-white hover:bg-brand-strong'} ${className}`}>{label}<span className="grid size-7 place-items-center rounded-full bg-white/15 transition group-hover:translate-x-0.5"><ArrowRight size={15} /></span></a>;
+}
+
 export default function ChallengePage() {
-  return (
-    <main className="flex min-h-screen flex-col overflow-x-clip">
-      <Header />
+  return <main className="overflow-x-clip bg-white text-ink">
+    <Header />
+    <section className="border-b border-border bg-white px-6 pb-16 pt-14 sm:pb-24 sm:pt-20"><div className="mx-auto grid max-w-[1180px] items-center gap-12 lg:grid-cols-[1.05fr_.95fr] lg:gap-20"><div><p className="mb-6 flex items-center gap-2 text-xs font-extrabold uppercase tracking-[.14em] text-brand"><span className="size-2 rounded-full bg-brand" /> Onselli creator challenge</p><h1 className="m-0 max-w-[760px] text-[clamp(47px,7vw,90px)] font-extrabold leading-[.94] tracking-[-.065em] text-[#101713]">30 days.<br /><span className="text-brand">One idea.</span><br />7 figures.</h1><p className="mt-7 max-w-[590px] text-[20px] leading-[1.5] text-ink-secondary">Build an offer that can grow into a meaningful source of income.</p><p className="mt-4 max-w-[620px] text-base leading-[1.75] text-ink-secondary">A fixed 30-day experience for aspiring creators, freelancers, professionals, students and entrepreneurs. Start from an idea, or join with a digital product you are already ready to sell.</p><div className="mt-8 flex flex-wrap items-center gap-4"><JoinButton label="Join the challenge — ₦15,000" /><a href="#timeline" className="text-sm font-bold text-ink underline decoration-border underline-offset-4 hover:text-brand">See the 30-day plan</a></div></div><div className="grid gap-3 sm:grid-cols-2"><div className="rounded-[26px] bg-[#e3f6a7] p-6 sm:col-span-2 sm:ml-10"><p className="m-0 text-xs font-extrabold uppercase tracking-[.12em] text-[#355420]">Start anywhere</p><p className="mb-0 mt-10 max-w-[360px] text-3xl font-extrabold leading-[1.05] tracking-[-.04em] text-[#18250f]">Have an existing product? Start selling.</p><p className="mb-0 mt-4 max-w-[390px] text-sm leading-[1.65] text-[#355420]">Join the phase that matches your stage and use the resources to improve your page, reach buyers and make sales.</p></div><div className="rounded-[26px] bg-[#ffd9ef] p-6"><p className="m-0 text-xs font-extrabold uppercase tracking-[.12em] text-[#722052]">Build</p><p className="mb-0 mt-12 text-xl font-bold leading-[1.1] text-[#3b132b]">Your offer</p></div><div className="rounded-[26px] bg-[#d9f1ff] p-6"><p className="m-0 text-xs font-extrabold uppercase tracking-[.12em] text-[#125879]">Sell</p><p className="mb-0 mt-12 text-xl font-bold leading-[1.1] text-[#0e3b51]">Your way</p></div></div></div></section>
 
-      <section className="mx-auto max-w-[1080px] px-6 pt-20 pb-[60px] text-center">
-        <span className="mb-5 inline-flex items-center gap-2 rounded-full bg-brand-tint px-[14px] py-1.5 text-xs font-bold uppercase tracking-[.05em] text-brand">
-          <Sparkles size={14} /> 14-Day Sprint for Creators
-        </span>
-        <h1 className="mx-auto mb-5 mt-0 max-w-[820px] text-[clamp(36px,5vw,64px)] font-extrabold leading-[1.1] tracking-[-.035em] text-ink">
-          Turn what you know into your next <span className="text-brand">$1,000 online.</span>
-        </h1>
-        <p className="mx-auto mb-8 mt-0 max-w-[640px] text-[18px] leading-[1.7] text-ink-secondary">
-          Stop waiting to launch. Join hundreds of educators, coaches, and creators in a structured 14-day challenge to build and launch your first digital product or course.
-        </p>
-        <div className="flex flex-wrap justify-center gap-[14px]">
-          <Link href="/signup" className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-[10px] bg-[linear-gradient(180deg,#0a5137_0%,#014733_100%)] px-7 text-[15px] font-extrabold text-white shadow-[0_10px_24px_rgba(1,71,51,.18),inset_0_1px_0_rgba(255,255,255,.14)] transition hover:-translate-y-0.5">
-            Join the Challenge Free <ArrowRight size={18} />
-          </Link>
-          <Link href="/#how-it-works" className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-[10px] border border-border bg-white px-6 text-[15px] font-bold text-ink transition hover:border-brand hover:bg-[#eff7f2]">
-            See how Onselli works
-          </Link>
-        </div>
-      </section>
+    <section className="mx-auto max-w-[1180px] px-6 py-20 sm:py-28"><div className="grid gap-10 lg:grid-cols-[.8fr_1.2fr]"><div><p className="mb-3 text-xs font-extrabold uppercase tracking-[.14em] text-brand">The starting point</p><h2 className="m-0 max-w-[440px] text-[clamp(36px,5vw,62px)] font-extrabold leading-[.98] tracking-[-.055em]">You have the idea. Now make it sellable.</h2></div><div className="max-w-[650px] text-[18px] leading-[1.75] text-ink-secondary"><p className="mt-0">Maybe you want to create an ebook, launch a course, sell templates, offer consultations or turn your skills into a business.</p><p>Maybe you already have the product and need a better storefront, a clearer message or a practical way to reach buyers.</p><p className="mb-0 font-semibold text-ink">Either way, you can join the phase that fits you. You do not need to start at day one.</p></div></div></section>
 
-      <section className="mx-auto mb-20 w-full max-w-[960px] px-6">
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-5">
-          <div className="rounded-2xl border border-border bg-white p-7 shadow-[0_1px_3px_rgba(0,0,0,.04)]">
-            <div className="mb-4 grid size-10 place-items-center rounded-[10px] bg-brand-tint text-brand">
-              <Zap size={20} />
-            </div>
-            <h3 className="mb-2 mt-0 text-[18px] font-bold text-ink">Zero Overwhelm</h3>
-            <p className="m-0 text-sm leading-[1.6] text-ink-secondary">Bite-sized daily prompts that eliminate decision fatigue and help you focus on high-impact steps.</p>
-          </div>
-          <div className="rounded-2xl border border-border bg-white p-7 shadow-[0_1px_3px_rgba(0,0,0,.04)]">
-            <div className="mb-4 grid size-10 place-items-center rounded-[10px] bg-brand-tint text-brand">
-              <Users size={20} />
-            </div>
-            <h3 className="mb-2 mt-0 text-[18px] font-bold text-ink">Community Accountability</h3>
-            <p className="m-0 text-sm leading-[1.6] text-ink-secondary">Launch alongside fellow creators. Get feedback on your offer pricing, copy, and positioning.</p>
-          </div>
-          <div className="rounded-2xl border border-border bg-white p-7 shadow-[0_1px_3px_rgba(0,0,0,.04)]">
-            <div className="mb-4 grid size-10 place-items-center rounded-[10px] bg-brand-tint text-brand">
-              <Trophy size={20} />
-            </div>
-            <h3 className="mb-2 mt-0 text-[18px] font-bold text-ink">Live Revenue Milestone</h3>
-            <p className="m-0 text-sm leading-[1.6] text-ink-secondary">By Day 14, your storefront is live and accepting payments in global currencies directly to your account.</p>
-          </div>
-        </div>
+    <section className="bg-[#f7f8f5] px-6 py-20 sm:py-28"><div className="mx-auto max-w-[1180px]"><div className="mb-10 max-w-[680px]"><p className="mb-3 text-xs font-extrabold uppercase tracking-[.14em] text-brand">What you’ll work on</p><h2 className="m-0 text-[clamp(36px,5vw,62px)] font-extrabold leading-[.98] tracking-[-.055em]">Six clear moves from knowledge to income opportunity.</h2></div><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{work.map(([n, title, text, Icon]) => { const WorkIcon = Icon as typeof Compass; return <article key={n as string} className="rounded-[24px] border border-border bg-white p-6 shadow-[0_8px_25px_rgba(19,45,31,.04)]"><div className="flex items-center justify-between"><span className="text-xs font-extrabold text-brand">{n}</span><span className="grid size-10 place-items-center rounded-full bg-brand-tint text-brand"><WorkIcon size={18} /></span></div><h3 className="mb-0 mt-8 text-xl font-bold leading-[1.1] tracking-[-.03em]">{title}</h3><p className="mb-0 mt-3 text-sm leading-[1.65] text-ink-secondary">{text}</p></article>; })}</div></div></section>
 
-        <div className="mt-[54px] rounded-[20px] border border-border bg-[#f9fafb] p-9 max-sm:p-5">
-          <h2 className="mb-6 mt-0 text-center text-2xl font-bold text-ink">The 14-Day Roadmap</h2>
-          <div className="grid gap-4">
-            {challengeSteps.map((step, idx) => (
-              <div key={idx} className="flex items-start gap-4 rounded-xl border border-border bg-white px-5 py-[18px] max-sm:flex-col">
-                <span className="whitespace-nowrap rounded-md bg-brand-tint px-[10px] py-1 text-xs font-extrabold text-brand">{step.day}</span>
-                <div>
-                  <h4 className="mb-1 mt-0 text-[15px] font-bold text-ink">{step.title}</h4>
-                  <p className="m-0 text-[13px] leading-[1.5] text-ink-secondary">{step.desc}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-          <div className="mt-8 text-center">
-            <Link href="/signup" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-[10px] bg-[linear-gradient(180deg,#0a5137_0%,#014733_100%)] px-5 text-xs font-extrabold text-white shadow-[0_10px_24px_rgba(1,71,51,.18),inset_0_1px_0_rgba(255,255,255,.14)] transition hover:-translate-y-0.5">
-              Start Your Free 14-Day Challenge <ArrowRight size={16} />
-            </Link>
-          </div>
-        </div>
-      </section>
+    <section id="timeline" className="px-6 py-20 sm:py-28"><div className="mx-auto max-w-[1180px]"><div className="flex flex-wrap items-end justify-between gap-6 border-b-2 border-ink pb-8"><div><p className="mb-3 text-xs font-extrabold uppercase tracking-[.14em] text-brand">The fixed timeline</p><h2 className="m-0 max-w-[650px] text-[clamp(36px,5vw,62px)] font-extrabold leading-[.98] tracking-[-.055em]">30 days. Three phases. Join where you are.</h2></div><p className="mb-0 max-w-[360px] text-sm leading-[1.7] text-ink-secondary">The calendar does not move. The work is organized into three fixed phases so you always know what happens next.</p></div><div className="mt-6 grid gap-4 lg:grid-cols-3">{phases.map((phase) => <article key={phase.number} className={`min-h-[260px] rounded-[24px] p-6 ${phase.color}`}><span className="text-sm font-extrabold text-ink/60">{phase.number}</span><p className="mb-2 mt-12 text-xs font-extrabold uppercase tracking-[.1em] text-ink/60">{phase.days}</p><h3 className="m-0 text-2xl font-bold leading-[1.05] tracking-[-.03em]">{phase.title}</h3><p className="mb-0 mt-4 text-sm leading-[1.6] text-ink-secondary">{phase.text}</p></article>)}</div><div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-display px-5 py-4 text-sm text-white"><span><strong>Already selling?</strong> Start at Get it seen or Launch and sell.</span><span className="text-white/65">Need to build first? Start at Days 1–15.</span></div></div></section>
 
-      <footer className="mt-auto border-t border-[#e8eee6] bg-white px-7 py-6">
-        <div className="mx-auto flex max-w-[1080px] items-center justify-between gap-4 max-sm:flex-col max-sm:items-start">
-          <Link href="/" className="flex items-center"><Logo /></Link>
-          <small className="text-[10px] text-muted">© {new Date().getFullYear()} Onselli. Built for what you know.</small>
-        </div>
-      </footer>
-    </main>
-  );
+    <section className="bg-[#f7f8f5] px-6 py-20 sm:py-28"><div className="mx-auto grid max-w-[1180px] gap-12 lg:grid-cols-[.8fr_1.2fr]"><div><p className="mb-3 text-xs font-extrabold uppercase tracking-[.14em] text-brand">What’s included</p><h2 className="m-0 max-w-[420px] text-[clamp(36px,5vw,62px)] font-extrabold leading-[.98] tracking-[-.055em]">The tools to keep moving.</h2><p className="mt-5 max-w-[420px] text-base leading-[1.7] text-ink-secondary">Everything you need to learn, build, share and give your offer a real chance to sell.</p><JoinButton className="mt-5" /></div><div className="border-t-2 border-ink">{included.map((item, index) => <div key={item} className="flex items-center gap-4 border-b border-border py-5"><span className="w-6 text-xs font-extrabold text-brand">0{index + 1}</span><Check size={18} className="flex-none text-brand" /><span className="text-base font-semibold">{item}</span></div>)}</div></div></section>
+
+    <section className="bg-brand px-6 py-16 sm:py-20"><div className="mx-auto grid max-w-[1180px] items-center gap-8 lg:grid-cols-[1fr_auto]"><div><p className="mb-3 text-xs font-extrabold uppercase tracking-[.14em] text-white/70">Founding cohort registration</p><h2 className="m-0 max-w-[760px] text-[clamp(38px,6vw,76px)] font-extrabold leading-[.9] tracking-[-.06em] text-white">Turn what you know into what you earn.</h2><p className="mb-0 mt-5 max-w-[560px] text-base leading-[1.7] text-white/75">No guaranteed income. A real plan, practical resources and a storefront to help you build an income opportunity that can keep growing.</p></div><JoinButton dark label="Join the challenge — ₦15,000" /></div></section>
+
+    <section className="mx-auto max-w-[900px] px-6 py-20 sm:py-28"><div className="mb-10 text-center"><p className="mb-3 text-xs font-extrabold uppercase tracking-[.14em] text-brand">Questions</p><h2 className="m-0 text-[clamp(36px,5vw,56px)] font-extrabold leading-none tracking-[-.055em]">Before you begin.</h2></div><div className="divide-y divide-border border-y-2 border-ink">{faqs.map(([question, answer]) => <details key={question} className="group py-6"><summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-lg font-bold marker:hidden">{question}<ChevronDown size={19} className="flex-none text-brand transition group-open:rotate-180" /></summary><p className="mb-0 mt-3 max-w-[680px] pr-8 text-sm leading-[1.7] text-ink-secondary">{answer}</p></details>)}</div></section>
+    <footer className="border-t border-border bg-white px-6 py-8"><div className="mx-auto flex max-w-[1180px] flex-wrap items-center justify-between gap-5"><Link href="/" className="flex items-center"><Logo showTagline /></Link><div className="flex flex-wrap items-center gap-5 text-sm text-ink-secondary"><span>Powered by Onselli.</span><Link href="/legal/terms" className="hover:text-brand">Terms</Link><a href={paymentLink} target="_blank" rel="noreferrer" className="font-bold text-brand hover:text-brand-strong">Join the challenge <ArrowRight className="ml-1 inline" size={15} /></a></div></div></footer>
+  </main>;
 }
