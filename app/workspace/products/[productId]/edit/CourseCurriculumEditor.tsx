@@ -1,4 +1,5 @@
 'use client';
+import Input from '@/app/components/ui/Input';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -24,6 +25,7 @@ import WorkspaceSelect from '@/app/components/ui/WorkspaceSelect';
 import Dialog from '@/app/components/ui/Dialog';
 import Button from '@/app/components/ui/Button';
 import ProductDescriptionEditor from '@/app/components/ui/ProductDescriptionEditor';
+import { workspaceButtonClass, workspaceButtonMintClass, workspaceButtonOutlineClass, workspaceFieldClass } from '@/app/workspace/workspaceStyles';
 import { uploadBunnyTus, type BunnyTusCredentials } from '@/lib/courses/bunny-tus-upload';
 import { validateCoursePublishReadiness } from '@/lib/courses/curriculum-rules.mjs';
 
@@ -779,16 +781,16 @@ export default function CourseCurriculumEditor({
   if (loading) {
     return (
       <div
-        className="course-curriculum__loading"
+        className="grid animate-pulse gap-4"
         role="status"
         aria-label="Loading course curriculum"
       >
-        <span className="course-curriculum__skeleton-heading" />
-        <div className="course-curriculum__skeleton-layout">
-          <div className="course-curriculum__skeleton-module">
-            <span />
-            <i />
-            <i />
+        <span className="h-7 w-2/5 rounded-md bg-[#e8efeb]" />
+        <div className="grid grid-cols-[minmax(0,1.05fr)_minmax(280px,.95fr)] items-start gap-3.5 max-[900px]:grid-cols-1">
+          <div className="grid min-h-40 content-start gap-3 rounded-xl border border-[#e1e9e3] bg-surface p-4">
+            <span className="h-4 w-1/2 rounded bg-[#e8efeb]" />
+            <i className="h-3 w-full rounded bg-[#edf2ee]" />
+            <i className="h-3 w-4/5 rounded bg-[#edf2ee]" />
           </div>
         </div>
       </div>
@@ -796,18 +798,18 @@ export default function CourseCurriculumEditor({
   }
 
   return (
-    <section className="course-curriculum" aria-labelledby="course-curriculum-title">
+    <section className="grid gap-[18px] max-sm:gap-[13px]" aria-labelledby="course-curriculum-title">
       {/* Top Header */}
-      <header className="course-curriculum__header">
+      <header className="flex items-start justify-between gap-4 max-sm:gap-2">
         <div>
-          <h2 id="course-curriculum-title">Build your modules and lessons</h2>
-          <p>
+          <h2 id="course-curriculum-title" className="mt-1.5 mb-1 text-[21px] tracking-[-0.035em] text-[#111827] max-sm:text-lg">Build your modules and lessons</h2>
+          <p className="m-0 text-sm text-[#68786e] max-sm:text-xs">
             {sections.length} {sections.length === 1 ? 'module' : 'modules'} · {lessonCount}{' '}
             {lessonCount === 1 ? 'lesson' : 'lessons'}
           </p>
         </div>
         <button
-          className="button button--mint"
+          className={`${workspaceButtonClass} ${workspaceButtonMintClass} min-h-10 whitespace-nowrap max-sm:min-h-9 max-sm:px-[9px] max-sm:text-[11px]`}
           type="button"
           onClick={addSection}
           disabled={sections.length >= 50}
@@ -817,26 +819,26 @@ export default function CourseCurriculumEditor({
       </header>
 
       {error && (
-        <p className="course-curriculum__error" role="alert">
+        <p className="m-0 text-xs text-[#a53630]" role="alert">
           {error}
         </p>
       )}
 
       {/* Full-Row Modules Outline */}
-      <div className="course-curriculum__layout">
-        <div className="course-curriculum__outline">
+      <div className="grid grid-cols-[minmax(0,1.05fr)_minmax(280px,.95fr)] items-start gap-[14px] max-[900px]:grid-cols-1 max-[700px]:gap-[10px]">
+        <div className="grid min-w-0 gap-3">
           {sections.map((section, sectionIndex) => {
             const secKey = section.id ?? section._key!;
             const isCollapsed = Boolean(collapsedSections[secKey]);
 
             return (
-              <article className="course-module" key={secKey}>
+              <article className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2.5 rounded-xl border border-[#e1e9e3] bg-surface p-[15px] max-[700px]:p-[11px]" key={secKey}>
                 <div className="course-module__top">
                   <span className="course-module__badge">MODULE {sectionIndex + 1}</span>
                   <div className="course-module__header-inputs">
-                    <input
+                    <Input
                       id={`module-title-${secKey}`}
-                      className="course-module__title"
+                      className="w-full min-w-0 border-0 bg-transparent px-0 py-[3px] text-[15px] font-[680] text-[#111827] outline-none focus:shadow-[0_2px_var(--ui-color-display-strong)]"
                       value={section.title}
                       maxLength={160}
                       onChange={(event) => updateSectionTitle(sectionIndex, event.target.value)}
@@ -845,7 +847,7 @@ export default function CourseCurriculumEditor({
                     />
                     <WorkspaceSelect
                       id={`module-status-${secKey}`}
-                      className="course-module__status"
+                      className="!min-h-[38px] !max-w-[150px] !rounded-[7px] !border !border-[#dfe7e1] !bg-surface !px-[9px] !py-[7px] !text-[13px] !text-[#111827] focus-visible:!border-[#77a58c] focus-visible:!outline-3 focus-visible:!outline-brand-tint"
                       value={section.status}
                       aria-label={`${section.title} visibility`}
                       onChange={(event) => {
@@ -863,11 +865,12 @@ export default function CourseCurriculumEditor({
                       <option value="draft">Draft</option>
                     </WorkspaceSelect>
                   </div>
-                  <div className="course-module__tools">
+                  <div className="flex items-center gap-0.5">
                     <button
                       type="button"
                       aria-label="Move module up"
                       title="Move module up"
+                      className="grid size-[26px] cursor-pointer place-items-center rounded-md bg-transparent text-[#627268] hover:enabled:bg-[#f0f5f1] hover:enabled:text-display-strong disabled:cursor-default disabled:opacity-35"
                       disabled={sectionIndex === 0}
                       onClick={() => moveSection(sectionIndex, -1)}
                     >
@@ -877,6 +880,7 @@ export default function CourseCurriculumEditor({
                       type="button"
                       aria-label="Move module down"
                       title="Move module down"
+                      className="grid size-[26px] cursor-pointer place-items-center rounded-md bg-transparent text-[#627268] hover:enabled:bg-[#f0f5f1] hover:enabled:text-display-strong disabled:cursor-default disabled:opacity-35"
                       disabled={sectionIndex === sections.length - 1}
                       onClick={() => moveSection(sectionIndex, 1)}
                     >
@@ -886,13 +890,14 @@ export default function CourseCurriculumEditor({
                       type="button"
                       aria-label={isCollapsed ? 'Expand module' : 'Collapse module'}
                       title={isCollapsed ? 'Expand module' : 'Collapse module'}
+                      className="grid size-[26px] cursor-pointer place-items-center rounded-md bg-transparent text-[#627268] hover:enabled:bg-[#f0f5f1] hover:enabled:text-display-strong"
                       onClick={() => toggleSectionCollapse(secKey)}
                     >
                       {isCollapsed ? <ChevronDown size={15} /> : <ChevronUp size={15} />}
                     </button>
                     <button
                       type="button"
-                      className="course-module__delete"
+                      className="grid size-[26px] cursor-pointer place-items-center rounded-md bg-transparent text-[#627268] hover:bg-[#fff0ed] hover:text-[#9b3026]"
                       aria-label={`Delete ${section.title}`}
                       title="Delete module"
                       onClick={() =>
@@ -910,7 +915,7 @@ export default function CourseCurriculumEditor({
 
                 {!isCollapsed && (
                   <>
-                    <div className="course-module__lessons">
+                    <div className="col-span-full grid border-t border-[#edf1ee]">
                       {section.lessons.map((lesson, lessonIndex) => {
                         const lessonKey = lesson.id ?? lesson._key!;
                         const ActiveIcon =
@@ -925,7 +930,7 @@ export default function CourseCurriculumEditor({
                         return (
                           <div
                             key={lessonKey}
-                            className="course-lesson-row"
+                            className="flex min-w-0 items-center gap-2 border-b border-[#edf1ee] py-2 last:border-b-0"
                             onClick={() =>
                               setEditingTarget({
                                 sectionIndex,
@@ -935,11 +940,11 @@ export default function CourseCurriculumEditor({
                             }
                           >
                             <div className="course-lesson-row__left">
-                              <span className="course-lesson-row__icon">
+                              <span className="grid size-[30px] flex-none place-items-center rounded-lg bg-brand-tint text-display-strong">
                                 <ActiveIcon size={16} />
                               </span>
-                              <div className="course-lesson-row__text">
-                                <strong>{lesson.title || 'Untitled lesson'}</strong>
+                              <div className="grid min-w-0 gap-[3px]">
+                                <strong className="overflow-hidden text-ellipsis whitespace-nowrap text-[13px] font-semibold text-[#25372c]">{lesson.title || 'Untitled lesson'}</strong>
                                 <div className="course-lesson-row__badges">
                                   <span className="course-lesson-row__badge is-type">
                                     {lesson.type.toUpperCase()}
@@ -1027,14 +1032,15 @@ export default function CourseCurriculumEditor({
                         );
                       })}
                       {section.lessons.length === 0 && (
-                        <p className="course-module__empty-hint">
+                        <p className="m-0 py-3 text-xs text-[#78857c]">
                           No lessons in this module yet. Add one below.
                         </p>
                       )}
                     </div>
-                    <div className="course-module__add">
+                    <div className="col-span-full flex flex-wrap gap-2 border-t border-[#edf1ee] pt-[9px]">
                       <button
                         type="button"
+                        className="inline-flex cursor-pointer items-center gap-[5px] bg-transparent px-0 py-[5px] text-xs font-semibold text-display-strong focus-visible:outline-2 focus-visible:outline-[#47866c] focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-45"
                         disabled={lessonCount >= 100}
                         onClick={() => openAddLessonModal(sectionIndex, 'video')}
                       >
@@ -1042,6 +1048,7 @@ export default function CourseCurriculumEditor({
                       </button>
                       <button
                         type="button"
+                        className="inline-flex cursor-pointer items-center gap-[5px] bg-transparent px-0 py-[5px] text-xs font-semibold text-display-strong focus-visible:outline-2 focus-visible:outline-[#47866c] focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-45"
                         disabled={lessonCount >= 100}
                         onClick={() => openAddLessonModal(sectionIndex, 'text')}
                       >
@@ -1054,7 +1061,7 @@ export default function CourseCurriculumEditor({
                 {isCollapsed && (
                   <button
                     type="button"
-                    className="course-module__collapsed-summary"
+                        className="col-span-full flex cursor-pointer items-center justify-between gap-3 border-t border-[#edf1ee] pt-3 text-xs text-[#64756a]"
                     onClick={() => toggleSectionCollapse(secKey)}
                   >
                     <span>
@@ -1069,16 +1076,16 @@ export default function CourseCurriculumEditor({
           })}
 
           {!sections.length && (
-            <div className="course-curriculum__empty">
-              <BookOpen size={28} />
-              <strong>Start building your course structure</strong>
-              <p>
+            <div className="col-span-full grid justify-items-center gap-[9px] rounded-[10px] border border-dashed border-[#cbdad0] px-[18px] py-7 text-center text-[#63756a]">
+              <BookOpen size={28} className="text-display-strong" />
+              <strong className="text-sm text-[#111827]">Start building your course structure</strong>
+              <p className="m-0 max-w-80 text-xs leading-[1.55] text-[#748178]">
                 Add modules to divide your course into chapters or weeks, then add video lessons,
                 written guides.
               </p>
               <button
                 type="button"
-                className="button button--mint"
+                className={`${workspaceButtonClass} ${workspaceButtonMintClass}`}
                 onClick={addSection}
               >
                 <Plus size={15} /> Add your first module
@@ -1089,14 +1096,14 @@ export default function CourseCurriculumEditor({
       </div>
 
       {/* Curriculum Save Status Footer */}
-      <footer className="course-curriculum__footer">
-        <div>
+      <footer className="flex items-center justify-between gap-3 border-t border-[#e9efeb] pt-[13px] text-xs text-[#69796e] max-[700px]:items-start max-[700px]:text-[11px]">
+        <div className="grid gap-[5px]">
           {saving || (dirty && !error) ? (
-            <span className="course-curriculum__dirty">
-              <Loader2 size={14} className="button-spinner" /> Saving changes…
+            <span className="inline-flex items-center gap-[5px]">
+              <Loader2 size={14} className="animate-spin" /> Saving changes…
             </span>
           ) : notice ? (
-            <span className="course-curriculum__saved">
+            <span className="inline-flex items-center gap-[5px] text-[#08724c]">
               <Check size={14} /> {notice}
             </span>
           ) : (
@@ -1106,7 +1113,7 @@ export default function CourseCurriculumEditor({
         {saveFailed && dirty && (
           <button
             type="button"
-            className="button button--outline"
+            className={`${workspaceButtonClass} ${workspaceButtonOutlineClass}`}
             onClick={() => {
               setError('');
               setSaveFailed(false);
@@ -1133,7 +1140,7 @@ export default function CourseCurriculumEditor({
           title={editingTarget?.isNew ? 'Add lesson' : 'Edit lesson'}
           describedBy="course-lesson-modal-desc"
           className="course-lesson-modal"
-          overlayClassName="media-folder-dialog"
+          overlayClassName="!z-40 !bg-[rgba(13,27,21,.34)] !p-6 max-[600px]:!p-3"
         >
           {/* Fixed Header */}
           <header className="course-lesson-modal__header">
@@ -1162,9 +1169,9 @@ export default function CourseCurriculumEditor({
           {/* Scrollable Body */}
           <div className="course-lesson-modal__body">
             {/* Lesson Title */}
-            <div className="field">
+            <div className={workspaceFieldClass}>
               <label htmlFor="modal-lesson-title">Lesson title</label>
-              <input
+              <Input
                 id="modal-lesson-title"
                 value={activeLesson.lesson.title}
                 maxLength={160}
@@ -1175,7 +1182,7 @@ export default function CourseCurriculumEditor({
 
             {/* Belongs to module (if multiple exist) */}
             {sections.length > 1 && (
-              <div className="field course-lesson-modal__module-field">
+              <div className={`${workspaceFieldClass} course-lesson-modal__module-field`}>
                 <label htmlFor="modal-lesson-module">Belongs to module</label>
                 <WorkspaceSelect
                   id="modal-lesson-module"
@@ -1197,7 +1204,7 @@ export default function CourseCurriculumEditor({
 
             {/* Visibility & Free Preview Row */}
             <div className="course-lesson-modal__visibility-row">
-              <div className="field course-lesson-modal__visibility-field">
+              <div className={`${workspaceFieldClass} course-lesson-modal__visibility-field`}>
                 <label htmlFor="modal-lesson-visibility">Lesson visibility</label>
                 <WorkspaceSelect
                   id="modal-lesson-visibility"
@@ -1214,15 +1221,9 @@ export default function CourseCurriculumEditor({
               </div>
 
               <label
-                className={`course-toggle ${
-                  activeLesson.lesson.type === 'quiz' ||
-                  (activeLesson.lesson.type === 'video' &&
-                    activeLesson.lesson.videoSource === 'hosted')
-                    ? 'is-disabled'
-                    : ''
-                }`}
+                className="flex cursor-pointer items-center gap-[7px] text-xs text-[#111827] [&>input]:h-4 [&>input]:w-4 [&>input]:accent-[var(--ui-color-display-strong)]"
               >
-                <input
+                <Input
                   type="checkbox"
                   checked={activeLesson.lesson.isFreePreview}
                   disabled={
@@ -1239,7 +1240,7 @@ export default function CourseCurriculumEditor({
             </div>
 
             {/* Lesson Description / Rich Text Editor */}
-            <div className="field">
+            <div className={workspaceFieldClass}>
               <label htmlFor="modal-lesson-description">Lesson description</label>
               <ProductDescriptionEditor
                 id="modal-lesson-description"
@@ -1256,11 +1257,11 @@ export default function CourseCurriculumEditor({
                   <h3>Media & Attachment</h3>
                 </div>
 
-                <div className="field">
+                <div className={workspaceFieldClass}>
                   <label>Lesson media</label>
                   <div className="course-lesson-modal__radios">
                     <label className="course-lesson-modal__radio-label">
-                      <input
+                      <Input
                         type="radio"
                         name="videoSourceChoice"
                         checked={(activeLesson.lesson.videoSource ?? 'hosted') === 'hosted'}
@@ -1275,7 +1276,7 @@ export default function CourseCurriculumEditor({
                     </label>
 
                     <label className="course-lesson-modal__radio-label">
-                      <input
+                      <Input
                         type="radio"
                         name="videoSourceChoice"
                         checked={activeLesson.lesson.videoSource === 'external'}
@@ -1300,9 +1301,7 @@ export default function CourseCurriculumEditor({
                     {activeLesson.lesson.bunnyVideoId ? (
                       <div className="course-hosted-video__card">
                         <div
-                          className={`course-hosted-video__status is-${
-                            activeLesson.lesson.videoStatus ?? 'uploading'
-                          }`}
+                          className={`rounded-[7px] bg-[#edf3ef] px-[10px] py-[9px] font-[620] text-[#111827] ${activeLesson.lesson.videoStatus === 'ready' ? 'bg-[#e7f3ec] text-[#126542]' : activeLesson.lesson.videoStatus === 'failed' ? 'bg-[#fff0ed] text-[#9b3026]' : ''}`}
                           role="status"
                         >
                           {activeLesson.lesson.videoStatus === 'ready'
@@ -1315,7 +1314,7 @@ export default function CourseCurriculumEditor({
                         </div>
                         <button
                           type="button"
-                          className="button button--outline"
+                          className={`${workspaceButtonClass} ${workspaceButtonOutlineClass}`}
                           disabled={videoBusy}
                           onClick={() => setVideoToDeleteConfirm(true)}
                         >
@@ -1327,7 +1326,7 @@ export default function CourseCurriculumEditor({
                         <label className="course-lesson-modal__dropzone-btn">
                           <strong>Click to upload or drag and drop</strong>
                           <small>.MP4 or .MOV</small>
-                          <input
+                          <Input
                             type="file"
                             accept="video/mp4,video/webm,video/quicktime,video/x-m4v,video/x-matroska,video/mpeg,video/ogg"
                             hidden
@@ -1366,9 +1365,9 @@ export default function CourseCurriculumEditor({
                   </div>
                 ) : (
                   <div className="course-external-video">
-                    <label className="course-curriculum__label">
+                    <label className="grid gap-[6px] text-[13px] font-[620] text-[#111827] [&>input]:box-border [&>input]:min-h-[42px] [&>input]:w-full [&>input]:rounded-lg [&>input]:border [&>input]:border-[#dfe7e1] [&>input]:bg-[var(--ui-color-surface)] [&>input]:px-[11px] [&>input]:py-[9px] [&>input]:text-sm [&>input]:font-normal [&>input]:text-[#111827] [&>input]:focus:border-[#77a58c] [&>input]:focus:outline-[3px_solid_var(--ui-color-brand-tint)] [&_small]:text-[11px] [&_small]:font-normal [&_small]:leading-[1.5] [&_small]:text-[#78857c]">
                       Video link (YouTube or Vimeo)
-                      <input
+                      <Input
                         type="url"
                         value={activeLesson.lesson.videoUrl}
                         placeholder="https://www.youtube.com/watch?v=... or https://vimeo.com/..."
@@ -1396,11 +1395,11 @@ export default function CourseCurriculumEditor({
 
             {/* Quiz Authoring (For Quiz Lessons) */}
             {activeLesson.lesson.type === 'quiz' && (
-              <div className="course-quiz-authoring">
-                <div className="course-quiz-authoring__settings">
-                  <label className="course-curriculum__label">
+              <div className="grid gap-[14px]">
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="grid gap-[6px] text-[13px] font-[620] text-[#111827] [&>input]:box-border [&>input]:min-h-[42px] [&>input]:w-full [&>input]:rounded-lg [&>input]:border [&>input]:border-[#dfe7e1] [&>input]:bg-[var(--ui-color-surface)] [&>input]:px-[11px] [&>input]:py-[9px] [&>input]:text-sm [&>input]:font-normal [&>input]:text-[#111827] [&>input]:focus:border-[#77a58c] [&>input]:focus:outline-[3px_solid_var(--ui-color-brand-tint)] [&_small]:text-[11px] [&_small]:font-normal [&_small]:leading-[1.5] [&_small]:text-[#78857c]">
                     Passing score (%)
-                    <input
+                    <Input
                       type="number"
                       min={1}
                       max={100}
@@ -1416,7 +1415,7 @@ export default function CourseCurriculumEditor({
                     />
                   </label>
 
-                  <label className="course-curriculum__label">
+                  <label className="grid gap-[6px] text-[13px] font-[620] text-[#111827] [&>input]:box-border [&>input]:min-h-[42px] [&>input]:w-full [&>input]:rounded-lg [&>input]:border [&>input]:border-[#dfe7e1] [&>input]:bg-[var(--ui-color-surface)] [&>input]:px-[11px] [&>input]:py-[9px] [&>input]:text-sm [&>input]:font-normal [&>input]:text-[#111827] [&>input]:focus:border-[#77a58c] [&>input]:focus:outline-[3px_solid_var(--ui-color-brand-tint)] [&_small]:text-[11px] [&_small]:font-normal [&_small]:leading-[1.5] [&_small]:text-[#78857c] [.product-create--single-page_&_.workspace-select__trigger]:min-h-[48px] [.product-create--single-page_&_.workspace-select__trigger]:rounded-[11px] [.product-create--single-page_&_.workspace-select__trigger]:px-[13px] [.product-create--single-page_&_.workspace-select__trigger]:py-[10px] [.product-create--single-page_&_.workspace-select__trigger]:text-[15px] [.product-create--single-page_&_.workspace-select__trigger]:font-medium">
                     Allowed attempts
                     <WorkspaceSelect
                       value={activeLesson.lesson.quiz?.maxAttempts ?? 'unlimited'}
@@ -1442,8 +1441,8 @@ export default function CourseCurriculumEditor({
                   </label>
                 </div>
 
-                <label className="course-toggle" style={{ margin: '8px 0 16px' }}>
-                  <input
+                <label className="my-[8px] mb-4 flex cursor-pointer items-center gap-[7px] text-xs text-[#111827] [&>input]:h-4 [&>input]:w-4 [&>input]:accent-[var(--ui-color-display-strong)]">
+                  <Input
                     type="checkbox"
                     checked={activeLesson.lesson.quiz?.revealCorrectAnswers ?? false}
                     onChange={(event) =>
@@ -1458,19 +1457,19 @@ export default function CourseCurriculumEditor({
                   <span>Show correct answers to learners after submission</span>
                 </label>
 
-                <div className="course-quiz-authoring__questions-list">
+                <div className="grid gap-3">
                   {(activeLesson.lesson.quiz?.questions ?? []).map(
                     (question, questionIndex) => (
                       <fieldset
-                        className="course-quiz-authoring__question"
+                        className="m-0 grid min-w-0 gap-3 rounded-[10px] border border-[#e1e9e3] p-[14px]"
                         key={question.id}
                       >
-                        <div className="course-quiz-authoring__question-top">
-                          <legend>Question {questionIndex + 1}</legend>
+                        <div className="flex items-center justify-between gap-3">
+                          <legend className="px-[5px] text-[13px] font-bold text-[#163d2d]">Question {questionIndex + 1}</legend>
                           {activeLesson.lesson.quiz!.questions.length > 1 && (
                             <button
                               type="button"
-                              className="button button--outline course-quiz-authoring__remove-q"
+                              className="inline-flex min-h-8 items-center justify-center gap-1.5 rounded-lg border border-[#dce5dd] bg-white px-[10px] text-[11px] font-semibold text-[#526459] transition-colors hover:border-[#c5d5c9] hover:bg-[#f7f9f7] hover:text-[#26392e] focus-visible:outline-2 focus-visible:outline-[#47866c] focus-visible:outline-offset-2"
                               onClick={() =>
                                 updateActiveLesson({
                                   quiz: {
@@ -1487,9 +1486,9 @@ export default function CourseCurriculumEditor({
                           )}
                         </div>
 
-                        <label className="course-curriculum__label">
+                        <label className="grid gap-[6px] text-[13px] font-[620] text-[#111827] [&>input]:box-border [&>input]:min-h-[42px] [&>input]:w-full [&>input]:rounded-lg [&>input]:border [&>input]:border-[#dfe7e1] [&>input]:bg-[var(--ui-color-surface)] [&>input]:px-[11px] [&>input]:py-[9px] [&>input]:text-sm [&>input]:font-normal [&>input]:text-[#111827] [&>input]:focus:border-[#77a58c] [&>input]:focus:outline-[3px_solid_var(--ui-color-brand-tint)] [&_small]:text-[11px] [&_small]:font-normal [&_small]:leading-[1.5] [&_small]:text-[#78857c]">
                           Question prompt
-                          <input
+                          <Input
                             value={question.prompt}
                             maxLength={400}
                             placeholder="e.g. What is the fundamental concept of this module?"
@@ -1509,24 +1508,21 @@ export default function CourseCurriculumEditor({
                           />
                         </label>
 
-                        <div className="course-quiz-authoring__options">
-                          <span className="course-quiz-authoring__options-hint">
+                        <div className="grid gap-2.5">
+                          <span className="text-[11px] leading-[1.45] text-[#718077]">
                             Mark the radio button next to the correct answer:
                           </span>
                           {question.options.map((option, optionIndex) => (
                             <div
-                              className={`course-quiz-authoring__option ${
-                                question.correctOptionId === option.id
-                                  ? 'is-correct-pick'
-                                  : ''
-                              }`}
+                              className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto_auto] items-end gap-[10px] max-[560px]:grid-cols-[minmax(0,1fr)_auto]"
                               key={option.id}
                             >
                               <label
-                                className="course-quiz-authoring__radio-wrap"
+                                className="flex min-h-[39px] items-center gap-[6px] text-[12px] text-[#526459]"
                                 title="Mark as correct answer"
                               >
-                                <input
+                                <Input
+                                  className="mt-[3px] accent-[var(--ui-color-display-strong)]"
                                   type="radio"
                                   name={`correct-${question.id}`}
                                   checked={question.correctOptionId === option.id}
@@ -1546,8 +1542,8 @@ export default function CourseCurriculumEditor({
                                 />
                                 <span>Correct</span>
                               </label>
-                              <input
-                                className="course-quiz-authoring__option-input"
+                              <Input
+                                className="box-border min-h-[39px] w-full min-w-0 rounded-lg border border-[#dfe7e1] bg-white px-[11px] py-[9px] text-sm text-[#111827] outline-none placeholder:text-[#87938b] focus:border-[#77a58c] focus:outline-[3px_solid_var(--ui-color-brand-tint)] max-[560px]:col-span-full max-[560px]:row-start-2"
                                 value={option.text}
                                 maxLength={160}
                                 placeholder={`Option ${optionIndex + 1}`}
@@ -1575,7 +1571,7 @@ export default function CourseCurriculumEditor({
                               {question.options.length > 2 && (
                                 <button
                                   type="button"
-                                  className="course-quiz-authoring__remove-opt"
+                                  className="grid size-[34px] cursor-pointer place-items-center rounded-lg border border-[#eadbd9] bg-white text-[#9b453b] transition-colors hover:bg-[#fff3f1] disabled:cursor-not-allowed disabled:opacity-45 max-[560px]:col-start-2 max-[560px]:row-start-1"
                                   title="Remove option"
                                   onClick={() =>
                                     updateActiveLesson({
@@ -1609,7 +1605,7 @@ export default function CourseCurriculumEditor({
 
                         <button
                           type="button"
-                          className="button button--outline course-quiz-authoring__add-opt"
+                          className="inline-flex min-h-8 items-center justify-center gap-1.5 rounded-lg border border-[#dce5dd] bg-white px-[10px] text-[11px] font-semibold text-[#526459] transition-colors hover:border-[#c5d5c9] hover:bg-[#f7f9f7] hover:text-[#26392e] focus-visible:outline-2 focus-visible:outline-[#47866c] focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-45"
                           disabled={question.options.length >= 6}
                           onClick={() =>
                             updateActiveLesson({
@@ -1640,7 +1636,7 @@ export default function CourseCurriculumEditor({
 
                 <button
                   type="button"
-                  className="button button--outline course-quiz-authoring__add-q"
+                  className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-[#dce5dd] bg-white px-3 text-xs font-semibold text-[#315b43] transition-colors hover:border-[#b8d2c2] hover:bg-[#f7fbf8] focus-visible:outline-2 focus-visible:outline-[#47866c] focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-45"
                   disabled={(activeLesson.lesson.quiz?.questions.length ?? 0) >= 50}
                   onClick={() =>
                     updateActiveLesson({
@@ -1669,7 +1665,7 @@ export default function CourseCurriculumEditor({
 
             {/* Lesson Downloadable Attachments (PDF up to 20MB, etc.) */}
             <div className="course-lesson-modal__attachment-section">
-              <input
+              <Input
                 ref={setResourceInput}
                 type="file"
                 accept=".pdf,.zip,.epub,.docx,.pptx,.xlsx,.mp3,.png,.jpg,.jpeg,.webp"
@@ -1764,12 +1760,12 @@ export default function CourseCurriculumEditor({
               {/* Uploaded attachments list */}
               <div className="course-lesson-modal__attachments-list">
                 {(resourcesByLesson[activeLesson.lesson.id ?? ''] ?? []).map((resource) => (
-                  <div className="course-lesson-resource-row" key={resource.id}>
-                    <span className="course-lesson-resource-row__name">
+                  <div className="flex min-w-0 items-center gap-2 rounded-lg border border-[#e4ebe6] p-2" key={resource.id}>
+                    <span className="flex min-w-0 flex-1 items-center gap-2 [overflow-wrap:anywhere] text-xs font-semibold text-[#111827]">
                       <FileText size={15} />
                       {resource.name}
                     </span>
-                    <small>
+                    <small className="whitespace-nowrap text-[11px] text-[#758178]">
                       {resource.status === 'ready'
                         ? `${(Number(resource.sizeBytes) / 1024 / 1024).toFixed(1)} MB`
                         : 'Incomplete'}
@@ -1832,7 +1828,7 @@ export default function CourseCurriculumEditor({
         title="Delete module"
         describedBy="delete-module-desc"
         className="course-crud-dialog"
-        overlayClassName="media-folder-dialog"
+        overlayClassName="!z-40 !bg-[rgba(13,27,21,.34)] !p-6 max-[600px]:!p-3"
       >
         <div className="course-crud-dialog__content">
           <div className="course-crud-dialog__text">
@@ -1864,7 +1860,7 @@ export default function CourseCurriculumEditor({
         title="Delete lesson"
         describedBy="delete-lesson-desc"
         className="course-crud-dialog"
-        overlayClassName="media-folder-dialog"
+        overlayClassName="!z-40 !bg-[rgba(13,27,21,.34)] !p-6 max-[600px]:!p-3"
       >
         <div className="course-crud-dialog__content">
           <div className="course-crud-dialog__text">
@@ -1895,7 +1891,7 @@ export default function CourseCurriculumEditor({
         title="Remove attachment"
         describedBy="delete-resource-desc"
         className="course-crud-dialog"
-        overlayClassName="media-folder-dialog"
+        overlayClassName="!z-40 !bg-[rgba(13,27,21,.34)] !p-6 max-[600px]:!p-3"
       >
         <div className="course-crud-dialog__content">
           <div className="course-crud-dialog__text">
@@ -1931,7 +1927,7 @@ export default function CourseCurriculumEditor({
         title="Remove hosted video"
         describedBy="delete-video-desc"
         className="course-crud-dialog"
-        overlayClassName="media-folder-dialog"
+        overlayClassName="!z-40 !bg-[rgba(13,27,21,.34)] !p-6 max-[600px]:!p-3"
       >
         <div className="course-crud-dialog__content">
           <div className="course-crud-dialog__text">
