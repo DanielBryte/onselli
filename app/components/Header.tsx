@@ -8,7 +8,6 @@ import Logo from './Logo';
 const navigationItems = [
   { label: 'Product', href: '/#platform' },
   { label: 'How it works', href: '/#how-it-works' },
-  { label: 'Company', href: '/#company' },
   { label: 'Pricing', href: '/pricing' },
   { label: 'Creator challenge', href: '/challenge' },
 ] as const;
