@@ -1,4 +1,5 @@
 'use client';
+import Input from '@/app/components/ui/Input';
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -78,7 +79,7 @@ export default function CheckoutButton({
           <span className="text-[10px] font-medium text-muted">Your amount</span>
           <span className="text-[10px] font-medium text-muted">
             <b>{symbol}</b>
-            <input
+            <Input
               type="number"
               min={minimumAmount}
               step="0.01"
@@ -104,7 +105,7 @@ export default function CheckoutButton({
       {!initialEmail && (
         <div className="mb-[14px] flex flex-col gap-1.5">
           <label className="text-[12.5px] font-semibold text-ink-secondary" htmlFor="checkout-email-input">Email for receipt and access</label>
-          <input
+          <Input
             className="box-border h-11 w-full rounded-lg border border-border-hover bg-white px-[13px] text-sm text-ink outline-none transition-[border-color,box-shadow] focus:border-brand focus:!outline-none focus:ring-2 focus:ring-brand/15"
             id="checkout-email-input"
             type="email"

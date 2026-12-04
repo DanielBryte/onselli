@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
+import WorkspaceSelect from '@/app/components/ui/WorkspaceSelect';
 import {
   Check,
   ChartNoAxesCombined,
-  ChevronDown,
   Database,
   FileText,
   Layers3,
@@ -224,23 +224,13 @@ export default function PricingPlanGrid({
             Display prices in
           </label>
           <div className="relative inline-flex items-center">
-            <select
-              id="pricing-display-currency"
-              value={displayCurrency}
-              onChange={(e) => setDisplayCurrency(e.target.value)}
-              aria-label="Currency for price estimate"
-              className="appearance-none rounded-lg border border-border bg-surface pl-3 pr-8 py-1.5 text-xs font-semibold text-ink shadow-xs hover:border-border-hover focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20 transition-colors cursor-pointer"
-            >
+            <WorkspaceSelect id="pricing-display-currency" value={displayCurrency} onChange={(e) => setDisplayCurrency(e.target.value)} aria-label="Currency for price estimate" className="!min-h-8 !w-auto !min-w-[112px] !rounded-lg !border-border !bg-surface !px-3 !py-1.5 !pr-8 !text-xs !font-semibold !text-ink">
               <option value="USD">USD ($)</option>
               <option value="NGN">NGN (₦)</option>
               <option value="GBP">GBP (£)</option>
               <option value="EUR">EUR (€)</option>
               <option value="CAD">CAD ($)</option>
-            </select>
-            <ChevronDown
-              size={13}
-              className="pointer-events-none absolute right-2.5 text-muted"
-            />
+            </WorkspaceSelect>
           </div>
           {displayCurrency !== 'USD' && conversionFailed && (
             <span className="w-full text-center sm:text-left text-[11px] text-danger" role="status">

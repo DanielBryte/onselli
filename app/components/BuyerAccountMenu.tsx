@@ -33,11 +33,9 @@ export default function BuyerAccountMenu({ isLoggedIn: initialLoggedIn, nextPath
 
   return <DropdownMenu
     label="Open your buyer account menu"
-    className="buyer-account-menu"
-    contentClassName="buyer-account-menu__content"
     trigger={<span className="inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-border px-4 text-[13px] font-semibold text-ink transition-colors hover:bg-surface max-[480px]:h-9 max-[480px]:px-3"><UserRound size={16} aria-hidden="true"/><span className="max-[400px]:hidden">{resolvedUserLabel?.trim() || 'My account'}</span><span className="min-[401px]:hidden">Account</span><ChevronDown size={14} aria-hidden="true"/></span>}
   >
-    <div className="buyer-account-menu__identity px-[10px] py-2" role="presentation">
+    <div className="px-[10px] py-2" role="presentation">
       <span className="block text-[10px] font-bold tracking-[.08em] text-muted">YOUR ACCOUNT</span>
       <span className="mt-1 block max-w-[220px] overflow-hidden text-ellipsis whitespace-nowrap text-[13px] font-semibold text-ink">{resolvedUserLabel?.trim() || 'Onselli buyer'}</span>
     </div>

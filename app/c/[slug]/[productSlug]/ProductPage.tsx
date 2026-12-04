@@ -451,7 +451,7 @@ export default async function PublicProductPage({
         {row.product.type === 'course' && (
           <section className="mt-[22px] grid grid-cols-2 items-start gap-3 max-[700px]:mt-[15px] max-[700px]:grid-cols-1" aria-labelledby="curriculum-heading">
             <div className="col-span-full mb-[3px] max-[700px]:col-span-1">
-              <span className="section-kicker">SYLLABUS & CURRICULUM</span>
+              <span className="text-[10px] font-extrabold uppercase tracking-[.15em] text-display">SYLLABUS & CURRICULUM</span>
               <h2 id="curriculum-heading" className="my-[5px] text-xl tracking-[-.03em] text-ink">What you’ll learn</h2>
               <p className="m-0 text-xs text-muted">
                 {sections.length} {sections.length === 1 ? 'module' : 'modules'} ·{' '}

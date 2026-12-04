@@ -1,4 +1,5 @@
 'use client';
+import Input from '@/app/components/ui/Input';
 
 import Image from 'next/image';
 import Link from 'next/link';
@@ -312,7 +313,7 @@ export default function BuyerStorefront({
                 <label className="relative inline-flex min-w-[220px] items-center max-[760px]:w-full max-[760px]:min-w-0">
                   <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3 text-muted" />
                   <span className="sr-only">Search products</span>
-                  <input
+                  <Input
                     type="search"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
