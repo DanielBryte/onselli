@@ -1,4 +1,5 @@
 'use client';
+import Input from '@/app/components/ui/Input';
 
 import Link from 'next/link';
 import { FormEvent, useEffect, useState } from 'react';
@@ -76,7 +77,7 @@ export default function VerifiedEmailPage() {
       </>}
       {(view === 'resend' || view === 'sending') && <form className="mt-5 grid gap-4 text-left" onSubmit={resend}>
         <p className="text-center text-sm leading-relaxed text-muted">If this address needs verification, we’ll send a fresh link.</p>
-        <div className="grid gap-2"><label htmlFor="verification-email" className="text-sm font-semibold text-ink-secondary">Email address</label><input className="h-[52px] w-full rounded-full border border-border bg-canvas px-[18px] text-sm text-ink outline-none transition placeholder:text-muted focus:border-brand focus:bg-white focus:ring-[3px] focus:ring-brand/15" id="verification-email" type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="you@example.com" required /></div>
+        <div className="grid gap-2"><label htmlFor="verification-email" className="text-sm font-semibold text-ink-secondary">Email address</label><Input className="h-[52px] w-full rounded-full border border-border bg-canvas px-[18px] text-sm text-ink outline-none transition placeholder:text-muted focus:border-brand focus:bg-white focus:ring-[3px] focus:ring-brand/15" id="verification-email" type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="you@example.com" required /></div>
         {error && <p className="rounded-xl bg-danger-tint p-3 text-sm leading-relaxed text-danger" role="alert">{error}</p>}
         <button className="flex h-[52px] w-full items-center justify-between rounded-full bg-brand px-5 text-sm font-semibold text-white transition hover:bg-brand-strong disabled:cursor-wait disabled:opacity-60" type="submit" disabled={view === 'sending'}>{view === 'sending' ? 'Sending link…' : 'Send verification link'} <ArrowRight size={15}/></button>
       </form>}
