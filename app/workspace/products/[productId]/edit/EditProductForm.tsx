@@ -1,4 +1,5 @@
 'use client';
+import Input from '@/app/components/ui/Input';
 
 import WorkspaceSelect from '@/app/components/ui/WorkspaceSelect';
 import ProductDescriptionEditor from '@/app/components/ui/ProductDescriptionEditor';
@@ -13,6 +14,7 @@ import { currencyMinorToDecimal, decimalToCurrencyMinor } from '@/lib/money.mjs'
 import ProductMediaPickerModal, { type MediaAsset } from '../../ProductMediaPickerModal';
 import ProductPublishCelebration from '@/app/components/ProductPublishCelebration';
 import { toast } from 'sonner';
+import { productComposerClass, productCreateDraftButtonClass, productCreatePrimaryButtonClass, productEditComposerClass, productEditErrorClass, productEditFieldClass, productEditAttestationClass, productEditSurfaceClass, productPreviewCoverTypeClass, productPreviewStyles, workspaceContentClass } from '@/app/workspace/workspaceStyles';
 
 type ProductData = {
   id: string;
@@ -408,32 +410,32 @@ export default function EditProductForm({ productId }: { productId: string }) {
   if (loading) {
     return (
       <div
-        className="creator-dashboard__body studio-overview product-editor product-create product-create--single-page product-edit--single-page product-editor--loading"
+        className={`${workspaceContentClass} creator-dashboard__body grid gap-4`}
         aria-busy="true"
         aria-label="Loading product editor"
       >
         <span className="sr-only" role="status">
           Loading product…
         </span>
-        <header className="product-create__topbar">
-          <span className="product-create__loading-back" />
-          <span className="product-editor__loading-title" />
-          <div className="product-create__top-actions">
-            <span />
-            <span />
-            <span />
+        <header className="flex min-h-[54px] items-center justify-between gap-4">
+          <span className="h-9 w-[100px] animate-pulse rounded-lg bg-[#e9eeea]" />
+          <span className="h-8 w-[min(34vw,280px)] animate-pulse rounded-lg bg-[#e9eeea]" />
+          <div className="flex items-center gap-2">
+            <span className="h-9 w-20 animate-pulse rounded-lg bg-[#e9eeea]" />
+            <span className="h-9 w-20 animate-pulse rounded-lg bg-[#e9eeea]" />
+            <span className="h-9 w-20 animate-pulse rounded-lg bg-[#e9eeea]" />
           </div>
         </header>
-        <div className="product-editor__layout">
-          <section className="product-editor__form">
-            <div className="product-create__section">
-              <div className="product-editor__loading-field">
-                <i />
-                <b />
+        <div className="grid grid-cols-[220px_minmax(0,1fr)_300px] items-start gap-4 max-[1050px]:grid-cols-[200px_minmax(0,1fr)] max-[720px]:grid-cols-1">
+          <section className="grid gap-4 rounded-[14px] border border-[#e2e9e4] bg-[var(--ui-color-surface)] p-[22px] max-[560px]:p-4">
+            <div className="grid gap-5">
+              <div className="grid gap-2.5">
+                <i className="h-3 w-28 animate-pulse rounded bg-[#e9eeea]" />
+                <b className="h-[42px] animate-pulse rounded-[9px] bg-[#f0f3f0]" />
               </div>
-              <div className="product-editor__loading-field">
-                <i />
-                <b className="is-tall" />
+              <div className="grid gap-2.5">
+                <i className="h-3 w-36 animate-pulse rounded bg-[#e9eeea]" />
+                <b className="h-28 animate-pulse rounded-[9px] bg-[#f0f3f0]" />
               </div>
             </div>
           </section>
@@ -444,29 +446,29 @@ export default function EditProductForm({ productId }: { productId: string }) {
 
   if (!product) {
     return (
-      <div className="product-editor__error" role="alert">
+      <div className="rounded-xl border border-[#e2e9e4] bg-[var(--ui-color-surface)] p-[30px] text-[13px] text-[#617168]" role="alert">
         {error || 'Product could not be found.'}
-        <Link href="/workspace/products">Back to products</Link>
+        <Link className="mt-2.5 block text-[var(--ui-color-display-strong)]" href="/workspace/products">Back to products</Link>
       </div>
     );
   }
 
   return (
-    <div className="creator-dashboard__body studio-overview product-editor product-create product-create--single-page product-edit--single-page">
-      <header className="product-create__topbar">
+    <div className={`${workspaceContentClass} ${productComposerClass} ${productEditComposerClass} creator-dashboard__body product-editor product-create product-create--single-page product-edit--single-page`}>
+      <header className="sticky top-0 z-[30] isolate grid min-h-[78px] grid-cols-[48px_minmax(0,1fr)_auto] items-center gap-4 mx-0 border-b border-[#dfe2e6] bg-[#f0f1f3] px-0 py-3 max-[700px]:grid-cols-[42px_minmax(0,1fr)] max-[700px]:grid-rows-[44px_48px] max-[700px]:gap-x-3 max-[700px]:gap-y-2 max-[700px]:min-h-0">
         <Link
           href="/workspace/products"
-          className="product-create__back"
+          className="inline-grid h-12 w-12 flex-none cursor-pointer place-items-center col-start-1 row-start-1 justify-self-start rounded-xl border border-[#e0e3e6] bg-[#e9eaec] text-[#33383a] transition-[background-color,transform] duration-150 ease-in-out hover:border-[#d5dadd] hover:bg-[#e2e4e6] active:scale-[.97] focus-visible:outline-3 focus-visible:outline-offset-[3px] focus-visible:outline-[#8ebca4]"
           aria-label="Back to products"
           title="Back to products"
         >
           <ArrowLeft size={21} />
         </Link>
-        <h1>Edit your {typeName.toLowerCase()}</h1>
-        <div className="product-create__top-actions">
+        <h1 className="absolute top-1/2 left-1/2 m-0 w-max max-w-[calc(100%-540px)] -translate-x-1/2 -translate-y-1/2 text-center text-[25px] leading-[1.2] font-[680] tracking-[-.04em] text-[#17191a] max-[1100px]:static max-[1100px]:col-start-2 max-[1100px]:row-start-1 max-[1100px]:w-auto max-[1100px]:max-w-none max-[1100px]:translate-x-0 max-[1100px]:translate-y-0 max-[1100px]:text-left max-[1100px]:text-[21px] max-[700px]:text-[18px] max-[380px]:text-base">Edit your {typeName.toLowerCase()}</h1>
+        <div className="product-create__top-actions col-start-3 row-start-1 flex items-center justify-self-end gap-[10px] max-[700px]:col-span-full max-[700px]:col-start-1 max-[700px]:row-start-2 max-[700px]:w-full max-[700px]:justify-self-stretch max-[700px]:gap-2 max-[380px]:gap-[6px]">
           <button
             type="button"
-            className="product-create__preview-toggle"
+            className="inline-grid h-12 w-12 flex-none cursor-pointer place-items-center col-start-1 row-start-1 justify-self-start rounded-xl border border-[#e0e3e6] bg-[#e9eaec] text-[#33383a] transition-[background-color,transform] duration-150 ease-in-out hover:border-[#d5dadd] hover:bg-[#e2e4e6] active:scale-[.97] focus-visible:outline-3 focus-visible:outline-offset-[3px] focus-visible:outline-[#8ebca4] max-[700px]:h-[46px] max-[700px]:w-12"
             onClick={() => setPreviewOpen((open) => !open)}
             aria-label={previewOpen ? 'Hide buyer preview' : 'Show buyer preview'}
             aria-expanded={previewOpen}
@@ -476,7 +478,7 @@ export default function EditProductForm({ productId }: { productId: string }) {
             {previewOpen ? <EyeOff size={20} /> : <Eye size={20} />}
           </button>
           <button
-            className="product-create__save-draft"
+            className={`${productCreateDraftButtonClass} product-create__save-draft`}
             type="submit"
             form="product-edit-form"
             name="intent"
@@ -486,7 +488,7 @@ export default function EditProductForm({ productId }: { productId: string }) {
           >
             {busy && busyIntent === 'draft' ? (
               <>
-                Saving draft… <Loader2 size={16} className="product-create__button-spinner" />
+                Saving draft… <Loader2 size={16} className="h-4 w-4 flex-none animate-spin" />
               </>
             ) : (
               'Save as draft'
@@ -495,14 +497,14 @@ export default function EditProductForm({ productId }: { productId: string }) {
           {isCourse && courseStep < 2 ? (
             <button
               type="button"
-              className="product-create__publish"
+              className={`${productCreatePrimaryButtonClass} product-create__publish`}
               onClick={() => setCourseStep((s) => (s + 1) as 1 | 2)}
             >
               {courseStep === 0 ? 'Continue to curriculum' : 'Continue to pricing'}
             </button>
           ) : (
             <button
-              className="product-create__publish"
+              className={`${productCreatePrimaryButtonClass} product-create__publish`}
               type="submit"
               form="product-edit-form"
               name="intent"
@@ -513,7 +515,7 @@ export default function EditProductForm({ productId }: { productId: string }) {
               {busy ? (
                 <>
                   {busyIntent === 'publish' ? 'Publishing…' : 'Saving…'}{' '}
-                  <Loader2 size={16} className="product-create__button-spinner" />
+                  <Loader2 size={16} className="h-4 w-4 flex-none animate-spin" />
                 </>
               ) : status === 'published' || status === 'archived' ? (
                 'Save changes'
@@ -527,31 +529,31 @@ export default function EditProductForm({ productId }: { productId: string }) {
 
       {/* Symmetrical Course Stepper Navigation */}
       {isCourse && (
-        <nav className="course-create-steps" aria-label="Course setup steps">
+        <nav className="mx-auto mt-[18px] mb-[26px] flex w-max max-w-full items-center justify-center gap-2 rounded-full border border-[#e2e8e4] bg-surface px-2 py-[5px] shadow-[0_1px_3px_rgba(16,36,25,0.04)] max-sm:gap-1 max-sm:rounded-xl max-sm:p-1" aria-label="Course setup steps">
           {['Basics', 'Curriculum', 'Pricing & publish'].map((label, index) => (
             <button
               type="button"
               key={label}
-              className={courseStep === index ? 'is-current' : 'is-complete'}
+              className={`inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border px-4 py-[7px] text-[13px] leading-none font-semibold text-[#64746a] transition-all duration-150 enabled:hover:bg-[#f7faf8] enabled:hover:text-[#111827] disabled:cursor-not-allowed disabled:opacity-45 max-sm:px-2.5 max-sm:py-1.5 max-sm:text-xs ${courseStep === index ? 'border-[#b8ded0] bg-brand-tint font-bold text-display-strong' : 'text-[#111827]'}`}
               onClick={() => setCourseStep(index as 0 | 1 | 2)}
               aria-current={courseStep === index ? 'step' : undefined}
             >
-              <span>{index + 1}</span>
+              <span className={`grid size-[22px] place-items-center rounded-full text-[11px] font-bold transition-all duration-150 max-sm:size-[18px] max-sm:text-[10px] ${courseStep === index ? 'bg-brand text-surface' : 'bg-[#d4ede1] text-display-strong'}`}>{index + 1}</span>
               {label}
             </button>
           ))}
         </nav>
       )}
 
-      <form id="product-edit-form" className="product-editor__layout" onSubmit={save} noValidate>
-        <section className="product-editor__form" data-product-type={product.type}>
+      <form id="product-edit-form" className="block w-full max-w-none m-0 px-0 pt-px pb-0" onSubmit={save} noValidate>
+        <section className={productEditSurfaceClass} data-product-type={product.type}>
           {error && (
-            <p className="form-error" id="edit-form-error" role="alert">
+            <p className="rounded-[9px] bg-[#fff0ef] px-[13px] py-[11px] text-xs text-[#a1261e]" id="edit-form-error" role="alert">
               {error}
             </p>
           )}
           {notice && (
-            <p className="product-library__notice" role="status">
+            <p className="mb-3 rounded-[9px] border border-[#d6e9dc] bg-[#f3faf5] px-[13px] py-[10px] text-xs text-[#176541]" role="status">
               {notice}
             </p>
           )}
@@ -563,14 +565,14 @@ export default function EditProductForm({ productId }: { productId: string }) {
             aria-hidden={isCourse && courseStep !== 0}
           >
             {isCourse && (
-              <div className="course-create-step-heading">
-                <h2>Course basics & details</h2>
-                <p>Edit course title, overview description, cover image, and your storefront link.</p>
+              <div className="mb-6">
+                <h2 className="m-0 mb-1.5 text-[22px] leading-[1.25] font-bold tracking-[-0.03em] text-[#111827]">Course basics & details</h2>
+                <p className="m-0 text-[13.5px] leading-[1.55] text-[#66766c]">Edit course title, overview description, cover image, and your storefront link.</p>
               </div>
             )}
-            <div className={`field ${fieldErrors.title ? 'has-error' : ''}`}>
+            <div className={`${productEditFieldClass} ${fieldErrors.title ? 'has-error' : ''}`}>
               <label htmlFor="edit-title">{typeCopy.title}</label>
-              <input
+              <Input
                 id="edit-title"
                 aria-invalid={Boolean(fieldErrors.title)}
                 aria-describedby={fieldErrors.title ? 'edit-title-error' : undefined}
@@ -585,13 +587,13 @@ export default function EditProductForm({ productId }: { productId: string }) {
                 placeholder={typeCopy.titlePlaceholder}
               />
               {fieldErrors.title && (
-                <p className="field-error" id="edit-title-error" role="alert">
+                <p className={productEditErrorClass} id="edit-title-error" role="alert">
                   {fieldErrors.title}
                 </p>
               )}
             </div>
 
-            <div className={`field ${fieldErrors.description ? 'has-error' : ''}`}>
+            <div className={`${productEditFieldClass} ${fieldErrors.description ? 'has-error' : ''}`}>
               <label htmlFor="edit-description">{typeCopy.description}</label>
               <ProductDescriptionEditor
                 id="edit-description"
@@ -607,44 +609,45 @@ export default function EditProductForm({ productId }: { productId: string }) {
               />
               <small>{descriptionText.length.toLocaleString()} / 6,000 characters</small>
               {fieldErrors.description && (
-                <p className="field-error" id="edit-description-error" role="alert">
+                <p className={productEditErrorClass} id="edit-description-error" role="alert">
                   {fieldErrors.description}
                 </p>
               )}
             </div>
 
-            <div className={`field ${coverError ? 'has-error' : ''}`}>
+            <div className={`${productEditFieldClass} ${coverError ? 'has-error' : ''}`}>
               <label>
-                Cover image <span className="studio-optional">Optional</span>
+                Cover image <span className="text-[8px] font-medium text-[#9ba49c]">Optional</span>
               </label>
-              <div className="cover-image-picker">
+              <div className="mt-0.5 flex items-center gap-6 max-[700px]:items-start max-[700px]:gap-[14px] max-[520px]:gap-[13px]">
                 <button
                   type="button"
-                  className="product-create__cover-upload"
+                  className={`relative flex aspect-square min-h-40 w-40 min-w-40 flex-col items-center justify-center gap-[9px] overflow-hidden rounded-[13px] border-[1.5px] border-dashed bg-white p-[14px] text-center text-[#111827] transition hover:-translate-y-px hover:border-[#0a6b4c] hover:bg-[#f7fbf8] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#cfe5d8] focus-visible:outline-offset-2 max-[700px]:min-h-28 max-[700px]:w-28 max-[700px]:min-w-28 max-[520px]:min-h-[104px] max-[520px]:w-[104px] max-[520px]:min-w-[104px] max-[520px]:p-[10px] ${coverError ? 'border-[#c93d35]' : 'border-[#8f9993]'}`}
                   onClick={() => setCoverPickerOpen(true)}
                   aria-label={coverPreviewUrl ? 'Change cover image' : 'Add cover image'}
                 >
                   {coverPreviewUrl ? (
                     <>
-                      <img src={coverPreviewUrl} alt="" />
-                      <span className="product-create__cover-change">Change image</span>
+                      <img className="absolute inset-0 size-full object-cover" src={coverPreviewUrl} alt="" />
+                      <span className="absolute right-[7px] bottom-[7px] left-[7px] rounded-[7px] bg-[#12271dcc] px-[5px] py-[7px] text-[11px] font-semibold leading-[1.2] text-white">Change image</span>
                     </>
                   ) : (
                     <>
                       <ImagePlus size={22} aria-hidden="true" />
-                      <strong>Add cover image</strong>
+                      <strong className="text-[13px] font-semibold">Add cover image</strong>
                     </>
                   )}
                 </button>
-                <div className="product-create__cover-guidance">
-                  <strong>
+                <div className="grid max-w-[440px] justify-items-start gap-[6px] max-[520px]:gap-[5px]">
+                  <strong className="[overflow-wrap:anywhere] text-base font-semibold leading-[1.4] text-[#111827] max-[700px]:text-[13px] max-[520px]:text-xs">
                     {coverFile?.name || (coverPreviewUrl ? 'Cover image added' : 'Add a cover buyers will recognize')}
                   </strong>
-                  <span>Use a square image for the best fit. Recommended size: 1080 × 1080 px.</span>
-                  <small>JPG, PNG, WebP or GIF · up to 8 MB</small>
+                  <span className="text-[15px] leading-[1.55] text-[#596b60] max-[700px]:text-[13px] max-[520px]:text-xs">Use a square image for the best fit. Recommended size: 1080 × 1080 px.</span>
+                  <small className="text-[13px] leading-[1.5] text-[#87938b] max-[520px]:text-[11px]">JPG, PNG, WebP or GIF · up to 8 MB</small>
                   {coverPreviewUrl && (
                     <button
                       type="button"
+                      className="mt-[3px] cursor-pointer bg-transparent p-0 text-xs font-semibold text-display-strong underline underline-offset-[3px]"
                       onClick={() => {
                         setCoverFile(null);
                         setCoverAssetId(null);
@@ -656,23 +659,23 @@ export default function EditProductForm({ productId }: { productId: string }) {
                   )}
                 </div>
               </div>
-              <small className="product-create__cover-fallback">
+              <small className="text-[13px] leading-[1.5] text-[#87938b] max-[520px]:text-[11px]">
                 {coverFile
                   ? 'This image will be uploaded when you save.'
                   : 'No image? We’ll create a clean cover using your title.'}
               </small>
               {coverError && (
-                <p className="field-error" role="alert">
+                <p className={productEditErrorClass} role="alert">
                   {coverError}
                 </p>
               )}
             </div>
-            <div className="product-static-url-display">
-              <span className="product-static-url-label">Page link</span>
-              <p className="product-static-url-value">
+            <div className="mt-[18px] flex flex-col gap-1 rounded-lg border border-[var(--ui-color-border)] bg-[var(--ui-color-canvas)] px-[14px] py-3">
+              <span className="text-[11px] font-semibold uppercase tracking-[.05em] text-[var(--ui-color-muted)]">Page link</span>
+              <p className="m-0 break-all font-mono text-[13.5px] font-semibold text-[var(--ui-color-ink)]">
                 onselli.com/c/{product.creatorSlug || '...'}/{slug}
               </p>
-              <small className="product-static-url-hint">Unique permanent link automatically generated for this product.</small>
+              <small className="m-0 text-[11.5px] text-[var(--ui-color-disabled)]">Unique permanent link automatically generated for this product.</small>
             </div>
           </section>
 
@@ -683,9 +686,9 @@ export default function EditProductForm({ productId }: { productId: string }) {
               hidden={courseStep !== 1}
               aria-hidden={courseStep !== 1}
             >
-              <div className="course-create-step-heading">
-                <h2>Course curriculum & syllabus</h2>
-                <p>
+              <div className="mb-6">
+                <h2 className="m-0 mb-1.5 text-[22px] leading-[1.25] font-bold tracking-[-0.03em] text-[#111827]">Course curriculum & syllabus</h2>
+                <p className="m-0 text-[13.5px] leading-[1.55] text-[#66766c]">
                   Organize your course into modules with video lessons and written guides.
                 </p>
               </div>
@@ -704,21 +707,22 @@ export default function EditProductForm({ productId }: { productId: string }) {
             aria-hidden={isCourse && courseStep !== 2}
           >
             {isCourse && (
-              <div className="course-create-step-heading">
-                <h2>Pricing & access settings</h2>
-                <p>Set what learners pay to enroll, sales caps, and confirmation message.</p>
+              <div className="mb-6">
+                <h2 className="m-0 mb-1.5 text-[22px] leading-[1.25] font-bold tracking-[-0.03em] text-[#111827]">Pricing & access settings</h2>
+                <p className="m-0 text-[13.5px] leading-[1.55] text-[#66766c]">Set what learners pay to enroll, sales caps, and confirmation message.</p>
               </div>
             )}
             {!isCourse && <h2>{typeCopy.priceHeading}</h2>}
-            <p className="product-editor__intro">
+            <p className="m-0 max-w-[680px] text-sm leading-[1.5] text-[#5f6f65]">
               {typeCopy.priceHint} Prices are set in NGN or USD.
             </p>
 
             {product.type === 'payment_link' && (
-              <div className="field">
+              <div className={productEditFieldClass}>
                 <label htmlFor="edit-amount-type">Amount</label>
                 <WorkspaceSelect
                   id="edit-amount-type"
+                  className="min-h-16 rounded-[17px] px-5 py-0 text-lg font-semibold leading-[1.45] [font-variant-numeric:lining-nums] whitespace-nowrap max-[700px]:min-h-14 max-[700px]:rounded-[14px] max-[700px]:px-4 max-[700px]:text-base [.field.has-error_&]:border-[#c93d35]"
                   value={amountType}
                   onChange={(event) => {
                     const next = event.target.value as typeof amountType;
@@ -733,10 +737,11 @@ export default function EditProductForm({ productId }: { productId: string }) {
             )}
 
             {!(product.type === 'payment_link' && amountType === 'customer_chooses') && (
-              <div className="field">
+              <div className={productEditFieldClass}>
                 <label htmlFor="edit-currency">Main price currency</label>
                 <WorkspaceSelect
                   id="edit-currency"
+                  className="min-h-16 rounded-[17px] px-5 py-0 text-lg font-semibold leading-[1.45] [font-variant-numeric:lining-nums] whitespace-nowrap max-[700px]:min-h-14 max-[700px]:rounded-[14px] max-[700px]:px-4 max-[700px]:text-base [.field.has-error_&]:border-[#c93d35]"
                   value={currency}
                   onChange={(event) => setCurrency(event.target.value as 'NGN' | 'USD')}
                 >
@@ -750,14 +755,15 @@ export default function EditProductForm({ productId }: { productId: string }) {
               </div>
             )}
 
-            <div className={`field ${fieldErrors.price ? 'has-error' : ''}`}>
+            <div className={`${productEditFieldClass} ${fieldErrors.price ? 'has-error' : ''}`}>
               <label htmlFor="edit-price">
                 {priceField} ({currency})
               </label>
-              <div className="studio-naira-input">
-                <span>{currency === 'NGN' ? '₦' : '$'}</span>
-                <input
+              <div className="mt-0 flex min-h-16 items-center rounded-[17px] border-2 border-transparent bg-[#f0f0f1] transition-[border-color,background-color] duration-150 focus-within:border-[#087653] focus-within:bg-white [.field.has-error_&]:border-[#c93d35] max-[700px]:min-h-14">
+                <span className="shrink-0 pl-5 text-sm text-[#65756b]">{currency === 'NGN' ? '₦' : '$'}</span>
+                <Input
                   id="edit-price"
+                  className="min-h-[58px] min-w-0 flex-1 m-0 !border-0 !rounded-none !bg-transparent px-4 py-0 text-lg !shadow-none !outline-none max-[700px]:min-h-[50px]"
                   aria-invalid={Boolean(fieldErrors.price)}
                   aria-describedby={fieldErrors.price ? 'edit-price-error' : undefined}
                   value={price}
@@ -768,21 +774,21 @@ export default function EditProductForm({ productId }: { productId: string }) {
                   inputMode="decimal"
                   required
                 />
-                <small>{currency}</small>
+                <small className="shrink-0 pr-3 text-[8px] text-[#9aa39b]">{currency}</small>
               </div>
               <small>Use 0 for a free product. Paid NGN products start at ₦100.</small>
               {fieldErrors.price && (
-                <p className="field-error" id="edit-price-error" role="alert">
+                <p className={productEditErrorClass} id="edit-price-error" role="alert">
                   {fieldErrors.price}
                 </p>
               )}
             </div>
 
-            <div className="field">
+            <div className={productEditFieldClass}>
               <label htmlFor="edit-sales-cap">
-                Sales limit <span className="studio-optional">Optional</span>
+                Sales limit <span className="text-[8px] font-medium text-[#9ba49c]">Optional</span>
               </label>
-              <input
+              <Input
                 id="edit-sales-cap"
                 type="number"
                 min="1"
@@ -796,10 +802,10 @@ export default function EditProductForm({ productId }: { productId: string }) {
 
             {product.type !== 'payment_link' && product.type !== 'download' && (
               <div
-                className={`product-create__attestation${fieldErrors.attestation ? ' has-error' : ''}`}
+                className={`${productEditAttestationClass}${fieldErrors.attestation ? ' has-error' : ''}`}
               >
                 <label htmlFor="edit-content-attestation">
-                  <input
+                  <Input
                     id="edit-content-attestation"
                     type="checkbox"
                     required
@@ -823,7 +829,7 @@ export default function EditProductForm({ productId }: { productId: string }) {
                   </span>
                 </label>
                 {fieldErrors.attestation && (
-                  <p className="field-error" id="edit-content-attestation-error" role="alert">
+                  <p className={productEditErrorClass} id="edit-content-attestation-error" role="alert">
                     {fieldErrors.attestation}
                   </p>
                 )}
@@ -832,9 +838,8 @@ export default function EditProductForm({ productId }: { productId: string }) {
 
             {isCourse && (
               <p
-                className={`course-create-readiness ${contentReady ? 'is-ready' : ''}`}
+                className={`course-create-readiness mt-5 ${contentReady ? 'is-ready' : ''}`}
                 role="status"
-                style={{ marginTop: 20 }}
               >
                 {contentReady
                   ? '✓ Your curriculum is ready to publish.'
@@ -847,7 +852,7 @@ export default function EditProductForm({ productId }: { productId: string }) {
           {isBundle && (
             <section className="product-create__section">
               <h2>Choose what buyers get</h2>
-              <p className="product-editor__intro">
+              <p className="m-0 max-w-[680px] text-sm leading-[1.5] text-[#5f6f65]">
                 Choose 2–20 of your published courses or downloads. Buyers receive every selected
                 product.
               </p>
@@ -858,7 +863,7 @@ export default function EditProductForm({ productId }: { productId: string }) {
           {product.type === 'download' && (
             <section id="edit-delivery" className="product-create__section product-edit__files">
               <h2>Delivery</h2>
-              <p className="product-editor__intro">
+              <p className="m-0 max-w-[680px] text-sm leading-[1.5] text-[#5f6f65]">
                 Choose what buyers receive. Your choice and any link are saved with the product when
                 you save or publish.
               </p>
@@ -869,17 +874,17 @@ export default function EditProductForm({ productId }: { productId: string }) {
                 onDeliveryChange={onDeliveryChange}
               />
               {fieldErrors.delivery && (
-                <p className="field-error" role="alert">
+                <p className={productEditErrorClass} role="alert">
                   {fieldErrors.delivery}
                 </p>
               )}
               {delivery.mode === 'uploaded_files' && (
                 <div className="product-create__confirmation product-create__confirmation-wrap">
                   <h3>Buyer confirmation message</h3>
-                  <p className="product-editor__intro">
+                  <p className="m-0 max-w-[680px] text-sm leading-[1.5] text-[#5f6f65]">
                     Required for file delivery. Buyers see this after payment is confirmed.
                   </p>
-                  <label className="field" htmlFor="edit-buyer-confirmation">
+                  <label className={`${productEditFieldClass} m-0`} htmlFor="edit-buyer-confirmation">
                     <span className="sr-only">Message to buyers after purchase</span>
                     <textarea
                       id="edit-buyer-confirmation"
@@ -895,9 +900,9 @@ export default function EditProductForm({ productId }: { productId: string }) {
                   </label>
                 </div>
               )}
-              <div className={`product-create__attestation${fieldErrors.attestation ? ' has-error' : ''}`}>
+              <div className={`${productEditAttestationClass}${fieldErrors.attestation ? ' has-error' : ''}`}>
                 <label htmlFor="edit-content-attestation">
-                  <input
+                  <Input
                     id="edit-content-attestation"
                     type="checkbox"
                     required
@@ -916,7 +921,7 @@ export default function EditProductForm({ productId }: { productId: string }) {
                   </span>
                 </label>
                 {fieldErrors.attestation && (
-                  <p className="field-error" id="edit-content-attestation-error" role="alert">
+                  <p className={productEditErrorClass} id="edit-content-attestation-error" role="alert">
                     {fieldErrors.attestation}
                   </p>
                 )}
@@ -929,25 +934,25 @@ export default function EditProductForm({ productId }: { productId: string }) {
       {/* Preview Dialog */}
       {previewOpen && (
         <div
-          className="product-create__preview-backdrop"
+          className={productPreviewStyles.backdrop}
           role="presentation"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) setPreviewOpen(false);
           }}
         >
           <section
-            className="product-create__preview-modal"
+            className={productPreviewStyles.modal}
             role="dialog"
             aria-modal="true"
             aria-labelledby="edit-preview-title"
           >
-            <header className="product-create__preview-modal-header">
+            <header className={productPreviewStyles.header}>
               <div>
                 <span>BUYER VIEW</span>
                 <h2 id="edit-preview-title">Preview your {typeName.toLowerCase()}</h2>
               </div>
               <button
-                className="product-create__preview-close"
+                className={productPreviewStyles.close}
                 type="button"
                 aria-label="Close preview"
                 onClick={() => setPreviewOpen(false)}
@@ -955,9 +960,9 @@ export default function EditProductForm({ productId }: { productId: string }) {
                 <X size={19} />
               </button>
             </header>
-            <article className="product-create__preview-card">
+            <article className={productPreviewStyles.card}>
               <div
-                className={`product-editor__cover product-create__preview-cover product-create__preview-cover--${product.type}`}
+                className={`${productPreviewStyles.cover} ${productPreviewCoverTypeClass(product.type)}`}
               >
                 {coverPreviewUrl ? (
                   <img src={coverPreviewUrl} alt="" />
@@ -965,7 +970,7 @@ export default function EditProductForm({ productId }: { productId: string }) {
                   <strong>{title || `Your ${typeName.toLowerCase()}`}</strong>
                 )}
               </div>
-              <div className="product-editor__buyer-content">
+              <div className={productPreviewStyles.buyerContent}>
                 <small>{typeName}</small>
                 <h3>{title || `Untitled ${typeName.toLowerCase()}`}</h3>
                 <p>
