@@ -65,7 +65,7 @@ export default function LearningLibraryPage() {
 
       <div className="mx-auto w-full max-w-[1180px] px-6 pb-20 pt-14 max-[760px]:px-5 max-[600px]:px-4 max-[600px]:pt-9">
         <div className="mb-9 max-w-[760px]">
-          <span className="section-kicker">YOUR LEARNING LIBRARY</span>
+          <span className="text-[10px] font-extrabold uppercase tracking-[.15em] text-[var(--ui-color-display)]">YOUR LEARNING LIBRARY</span>
           <h1 className="mb-0 mt-3 text-[clamp(34px,5vw,54px)] font-bold leading-[1.04] tracking-[-.055em] text-ink">Your purchases, all in one place.</h1>
           <p className="mb-0 mt-4 max-w-[640px] text-base leading-[1.65] text-muted max-[600px]:text-sm">Open courses and downloads you’ve purchased from creators, and pick up where you left off.</p>
         </div>
