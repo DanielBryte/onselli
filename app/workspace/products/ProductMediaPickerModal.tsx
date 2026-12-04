@@ -1,4 +1,5 @@
 'use client';
+import Input from '@/app/components/ui/Input';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -255,19 +256,19 @@ export default function ProductMediaPickerModal({
       onOpenChange={onOpenChange}
       title={title}
       describedBy="product-media-picker-desc"
-      className="product-media-picker-modal"
-      overlayClassName="media-folder-dialog"
+      className="!max-h-[calc(100dvh_-_48px)] !w-[min(calc(100%_-_32px),_640px)] !max-w-[640px] !overflow-hidden !rounded-[20px] !border !border-[#dfe5e0] !bg-surface !p-0 !shadow-[0_24px_64px_rgba(10,34,23,0.16)]"
+      overlayClassName="!z-40 !bg-[rgba(13,27,21,.34)] !p-6 max-[600px]:!p-3"
     >
-      <div className="product-media-picker">
+      <div className="flex max-h-[calc(100dvh_-_48px)] flex-col">
         {/* Header */}
-        <header className="product-media-picker__header">
+        <header className="flex items-start justify-between gap-4 border-b border-[#edf0ed] px-6 pt-[22px] pb-4 max-sm:px-4">
           <div>
-            <h2 id="product-media-picker-title">{title}</h2>
-            <p id="product-media-picker-desc">{subtitle}</p>
+            <h2 id="product-media-picker-title" className="m-0 text-[18px] font-bold tracking-[-0.02em] text-[#111827]">{title}</h2>
+            <p id="product-media-picker-desc" className="mt-1 mb-0 text-[13px] leading-[1.45] text-[#64736a]">{subtitle}</p>
           </div>
           <button
             type="button"
-            className="product-media-picker__close"
+            className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-lg border border-[#e1e7e2] bg-[#fbfcfb] p-0 text-[#55645c] transition-all duration-150 hover:border-[#c4d3c8] hover:bg-[#f1f5f2] hover:text-display-strong"
             aria-label="Close"
             onClick={() => onOpenChange(false)}
           >
@@ -276,7 +277,7 @@ export default function ProductMediaPickerModal({
         </header>
 
         {/* Upload from Computer Box */}
-        <input
+        <Input
           ref={fileInputRef}
           type="file"
           multiple={!singleMode}
@@ -287,7 +288,7 @@ export default function ProductMediaPickerModal({
         <div
           role="button"
           tabIndex={0}
-          className={`product-media-picker__upload-card ${isDragging ? 'is-dragging' : ''}`}
+          className={`mx-6 mt-4 mb-3 flex cursor-pointer items-center gap-3.5 rounded-[13px] border-[1.5px] border-dashed px-[18px] py-3.5 transition-colors duration-150 max-sm:mx-4 ${isDragging ? 'border-display-strong bg-[#edf5f0]' : 'border-[#c8d8ce] bg-[#f8faf8] hover:border-display-strong hover:bg-[#edf5f0]'}`}
           onClick={() => fileInputRef.current?.click()}
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {
@@ -300,12 +301,12 @@ export default function ProductMediaPickerModal({
           onDrop={handleDrop}
           aria-label="Upload files from computer"
         >
-          <div className="product-media-picker__upload-icon">
+          <div className="grid size-[38px] shrink-0 place-items-center rounded-[10px] bg-[#e5f1ea] text-display-strong">
             <Upload size={20} />
           </div>
-          <div className="product-media-picker__upload-info">
-            <strong>Upload from computer</strong>
-            <small>
+          <div>
+            <strong className="block text-[13px] font-semibold text-[#111827]">Upload from computer</strong>
+            <small className="mt-0.5 block text-[11px] text-[#69786f]">
               {singleMode
                 ? `Choose an image from this device · up to ${Math.round(maxFileBytes / 1024 / 1024)} MB`
                 : `Choose files from this device · up to ${Math.round(maxFileBytes / 1024 / 1024)} MB each`}
@@ -314,12 +315,12 @@ export default function ProductMediaPickerModal({
         </div>
 
         {/* Media Library Section */}
-        <div className="product-media-picker__library-bar">
-          <div className="product-media-picker__library-title">
-            <FolderOpen size={17} className="product-media-picker__folder-icon" />
+        <div className="flex items-center justify-between gap-3 px-6 pt-2 pb-1.5 max-sm:px-4">
+          <div className="flex items-center gap-[7px] text-[12px] font-bold tracking-[0.02em] text-[#111827] uppercase">
+            <FolderOpen size={17} />
             <span>Media Library</span>
           </div>
-          <span className="product-media-picker__library-hint">
+          <span className="text-[11px] text-[#79877f] max-sm:hidden">
             {singleMode
               ? 'Pick an existing image — no duplicate upload'
               : 'Select existing uploads without creating another copy'}
@@ -327,20 +328,21 @@ export default function ProductMediaPickerModal({
         </div>
 
         {/* Search & Filter Controls */}
-        <div className="product-media-picker__toolbar">
-          <div className="product-media-picker__search">
-            <Search size={16} className="product-media-picker__search-icon" aria-hidden="true" />
-            <input
+        <div className="flex items-center gap-2.5 px-6 pb-3 max-sm:flex-col max-sm:items-stretch max-sm:px-4">
+          <div className="relative flex min-w-0 flex-1 items-center">
+            <Search size={16} className="pointer-events-none absolute left-3 text-[#7d8c83]" aria-hidden="true" />
+            <Input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
+              className="h-[38px] w-full rounded-[9px] border border-[#dce4de] bg-surface pr-8 pl-[34px] text-[13px] text-[#111827] outline-none transition focus:border-[#087653] focus:shadow-[0_0_0_2px_rgba(8,118,83,0.12)]"
               placeholder="Search your files"
               aria-label="Search your files"
             />
             {search && (
               <button
                 type="button"
-                className="product-media-picker__search-clear"
+                className="absolute right-2.5 grid size-5 cursor-pointer place-items-center rounded-full bg-[#eef2ef] text-[#5d6d63]"
                 onClick={() => setSearch('')}
                 aria-label="Clear search"
               >
@@ -350,14 +352,14 @@ export default function ProductMediaPickerModal({
           </div>
 
           {filterPills.length > 0 && (
-            <div className="product-media-picker__filters" role="group" aria-label="Filter media by type">
+            <div className="flex gap-[5px] overflow-x-auto max-sm:w-full" role="group" aria-label="Filter media by type">
               {filterPills.map(({ id, label }) => {
                 const isActive = typeFilter === id;
                 return (
                   <button
                     type="button"
                     key={id}
-                    className={`product-media-picker__filter-pill ${isActive ? 'is-active' : ''}`}
+                    className={`shrink-0 cursor-pointer rounded-lg border px-[11px] py-1.5 text-[11px] leading-[1.2] font-semibold transition-all duration-150 ${isActive ? 'border-display-strong bg-display-strong text-surface' : 'border-[#dce4de] bg-surface text-[#111827] hover:border-[#c0d1c6] hover:bg-[#f7faf8]'}`}
                     aria-pressed={isActive}
                     onClick={() => setTypeFilter(id)}
                   >
@@ -371,9 +373,9 @@ export default function ProductMediaPickerModal({
 
         {/* Error State */}
         {loadError && (
-          <div className="product-media-picker__error" role="alert">
-            <span>{loadError}</span>
-            <button type="button" onClick={() => void fetchAssets()}>
+          <div className="mx-6 mb-3 flex items-center justify-between gap-3 rounded-lg border border-[#f3cbc7] bg-[#fff5f4] px-3 py-2.5 text-[12px] text-[#a1261e] max-sm:mx-4" role="alert">
+            <span className="min-w-0 break-words">{loadError}</span>
+            <button className="shrink-0 cursor-pointer font-semibold underline underline-offset-2" type="button" onClick={() => void fetchAssets()}>
               Try again
             </button>
           </div>
@@ -381,18 +383,18 @@ export default function ProductMediaPickerModal({
 
         {/* Assets List */}
         <div
-          className={`product-media-picker__list ${loading ? 'is-loading' : ''}`}
+          className="grid max-h-[290px] flex-1 gap-[7px] overflow-y-auto px-6 max-sm:px-4"
           aria-live="polite"
           aria-busy={loading}
         >
           {loading ? (
             Array.from({ length: 4 }).map((_, idx) => (
-              <div key={idx} className="product-media-picker__skeleton" aria-hidden="true">
-                <span className="product-media-picker__skeleton-checkbox" />
-                <span className="product-media-picker__skeleton-thumb" />
-                <div className="product-media-picker__skeleton-text">
-                  <span className="product-media-picker__skeleton-line is-title" />
-                  <span className="product-media-picker__skeleton-line is-meta" />
+              <div key={idx} className="flex animate-pulse items-center gap-3 rounded-[11px] border border-[#e5ebe6] p-3" aria-hidden="true">
+                <span className="size-[18px] shrink-0 rounded bg-[#eef2ef]" />
+                <span className="size-10 shrink-0 rounded-lg bg-[#eef2ef]" />
+                <div className="min-w-0 flex-1 space-y-2">
+                  <span className="block h-3 w-2/3 rounded bg-[#eef2ef]" />
+                  <span className="block h-2.5 w-1/3 rounded bg-[#eef2ef]" />
                 </div>
               </div>
             ))
@@ -405,18 +407,11 @@ export default function ProductMediaPickerModal({
               return (
                 <label
                   key={asset.id}
-                  className={`product-media-picker__row ${
-                    isAlreadyAdded
-                      ? 'is-already-added'
-                      : isSelected
-                        ? 'is-selected'
-                        : ''
-                  } ${isDisabled ? 'is-disabled' : ''} ${singleMode ? 'is-single-mode' : ''}`}
+                  className={`flex items-center gap-3 rounded-[11px] border px-3 py-[9px] transition-colors duration-150 ${isAlreadyAdded ? 'cursor-not-allowed border-[#e2e8e4] bg-[#f5f7f5] opacity-70' : isSelected ? 'border-[#087653] bg-[#f1f8f4]' : 'border-[#e5ebe6] bg-surface hover:border-[#b7cebf] hover:bg-[#f9fbf9]'} ${isDisabled ? 'cursor-not-allowed opacity-60' : ''} ${singleMode ? 'cursor-pointer' : ''}`}
                   onClick={singleMode ? () => toggleSelect(asset.id) : undefined}
-                  style={singleMode ? { cursor: 'pointer' } : undefined}
                 >
                   {!singleMode && (
-                    <input
+                    <Input
                       type="checkbox"
                       className="sr-only"
                       checked={isSelected || isAlreadyAdded}
@@ -428,53 +423,53 @@ export default function ProductMediaPickerModal({
                   {/* Checkbox — hidden in single mode */}
                   {!singleMode && (
                     <div
-                      className={`product-media-picker__checkbox ${
+                      className={`grid size-[18px] shrink-0 place-items-center rounded-[5px] border-[1.5px] transition-all duration-100 ${
                         isAlreadyAdded
-                          ? 'is-added'
+                          ? 'border-[#087653] bg-[#087653] text-surface'
                           : isSelected
-                            ? 'is-checked'
-                            : ''
-                      } ${isDisabled ? 'is-disabled' : ''}`}
+                            ? 'border-[#087653] bg-[#087653] text-surface'
+                            : 'border-[#c2cec6] bg-surface'
+                      } ${isDisabled ? 'opacity-60' : ''}`}
                       aria-hidden="true"
                     >
                       {(isSelected || isAlreadyAdded) && (
-                        <Check size={12} strokeWidth={3} className="product-media-picker__check-icon" />
+                        <Check size={12} strokeWidth={3} />
                       )}
                     </div>
                   )}
 
                   {/* Thumbnail / Type Icon */}
-                  <div className="product-media-picker__thumb">
+                  <div className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-lg bg-[#eef3ef] text-[#55665c]">
                     {asset.previewUrl ? (
-                      <img src={asset.previewUrl} alt="" loading="lazy" />
+                      <img src={asset.previewUrl} alt="" loading="lazy" className="size-full object-cover" />
                     ) : (
                       getAssetIcon(asset.contentType)
                     )}
                   </div>
 
                   {/* Metadata */}
-                  <div className="product-media-picker__meta">
-                    <strong title={asset.name}>{asset.name}</strong>
-                    <small>
+                  <div className="min-w-0 flex-1">
+                    <strong title={asset.name} className="block overflow-hidden text-ellipsis whitespace-nowrap text-[13px] font-semibold text-[#111827]">{asset.name}</strong>
+                    <small className="mt-0.5 block text-[11px] text-[#728177]">
                       {asset.contentType} · {formatFileSize(asset.sizeBytes)}
                     </small>
                   </div>
 
                   {/* Status Badge */}
                   {isAlreadyAdded && (
-                    <span className="product-media-picker__badge is-added">Added</span>
+                    <span className="rounded-md bg-[#e5ebe6] px-2 py-[3px] text-[10px] font-bold tracking-[0.04em] text-[#56645c] uppercase">Added</span>
                   )}
                   {isSelected && !isAlreadyAdded && !singleMode && (
-                    <span className="product-media-picker__badge is-selected">Selected</span>
+                    <span className="rounded-md bg-[#d8f1e2] px-2 py-[3px] text-[10px] font-bold tracking-[0.04em] text-display-strong uppercase">Selected</span>
                   )}
                   {singleMode && (
-                    <span className="product-media-picker__badge is-use">Use</span>
+                    <span className="rounded-md bg-[#e6f3ec] px-2 py-[3px] text-[10px] font-bold tracking-[0.04em] text-[#087653] uppercase">Use</span>
                   )}
                 </label>
               );
             })
           ) : (
-            <div className="product-media-picker__empty">
+            <div className="px-4 py-9 text-center text-[13px] text-[#74837a]">
               {assets.length === 0 ? (
                 <p>No files in your Media Library yet. Upload files above to get started.</p>
               ) : (
@@ -485,8 +480,8 @@ export default function ProductMediaPickerModal({
         </div>
 
         {/* Footer */}
-        <footer className="product-media-picker__footer">
-          <div className="product-media-picker__footer-info">
+        <footer className="flex items-center justify-between gap-4 border-t border-[#edf0ed] bg-[#fbfcfb] px-6 py-4 max-sm:flex-col max-sm:items-stretch max-sm:px-4">
+          <div className="text-[12px] text-[#64736a] [&_strong]:text-[#111827]">
             {singleMode ? (
               <span>Click a file to use it, or upload a new image above.</span>
             ) : selectedIds.length > 0 ? (
@@ -500,7 +495,7 @@ export default function ProductMediaPickerModal({
               </span>
             )}
           </div>
-          <div className="product-media-picker__footer-actions">
+          <div className="flex items-center justify-end gap-2.5 max-sm:items-stretch">
             <Button
               type="button"
               variant="secondary"
@@ -512,7 +507,7 @@ export default function ProductMediaPickerModal({
             {!singleMode && (
               <button
                 type="button"
-                className="product-media-picker__submit-btn"
+                className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-[9px] bg-brand px-4 text-[13px] leading-none font-semibold text-surface transition-colors hover:bg-[#00543d] disabled:cursor-not-allowed disabled:opacity-55"
                 disabled={selectedIds.length === 0 || busy}
                 onClick={handleConfirm}
               >
