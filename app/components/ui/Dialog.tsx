@@ -31,9 +31,9 @@ export default function Dialog({
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className={`ui-dialog__overlay ${overlayClassName}`.trim()} />
+        <DialogPrimitive.Overlay className={`fixed inset-0 z-[100] grid place-items-center overflow-y-auto bg-[rgba(15,25,20,.48)] p-6 animate-[ui-dialog-fade-in_.14s_ease-out] max-[600px]:p-3 ${overlayClassName}`.trim()} />
         <DialogPrimitive.Content
-          className={`ui-dialog__content ${className}`.trim()}
+          className={`fixed left-1/2 top-1/2 z-[101] max-h-[min(86vh,760px)] w-[min(calc(100%_-_32px),560px)] [transform:translate(-50%,-50%)] overflow-auto rounded-panel border border-border bg-surface text-ink shadow-[var(--ui-shadow-overlay)] animate-[ui-dialog-rise-in_.16s_ease-out] focus:outline-none max-[767px]:max-h-[calc(100dvh_-_20px)] max-[767px]:w-[min(calc(100vw_-_20px),720px)] max-[767px]:max-w-[calc(100vw_-_20px)] max-[600px]:rounded-[18px] ${className}`.trim()}
           aria-describedby={describedBy}
           onCloseAutoFocus={onCloseAutoFocus}
           asChild={asForm}

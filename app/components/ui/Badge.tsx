@@ -27,12 +27,25 @@ export default function Badge({
   children,
   ...props
 }: BadgeProps) {
+  const variantClasses: Record<BadgeVariant, string> = {
+    draft: 'border-border bg-surface-subtle text-ink-secondary',
+    published: 'border-success-border bg-success-tint text-success-strong',
+    active: 'border-success-border bg-success-tint text-success-strong',
+    success: 'border-success-border bg-success-tint text-success-strong',
+    archived: 'border-border bg-surface-subtle text-muted',
+    neutral: 'border-border bg-surface-subtle text-muted',
+    danger: 'border-danger-border bg-danger-tint text-danger-text',
+    failed: 'border-danger-border bg-danger-tint text-danger-text',
+    warning: 'border-warning-border bg-warning-tint text-warning-strong',
+  };
+
   return (
     <span
-      className={`ui-badge ui-badge--${variant} ui-badge--${size}${dot ? ' ui-badge--dot' : ''}${className ? ` ${className}` : ''}`.trim()}
+      className={`inline-flex items-center gap-space-1 whitespace-nowrap rounded-pill border border-solid font-sans text-[11.5px] font-semibold leading-[1.2] capitalize ${size === 'sm' ? 'px-[7px] py-0.5 text-[10.5px]' : 'px-[9px] py-[3px]'} ${variantClasses[variant]} ${className}`.trim()}
       {...props}
     >
-      {icon && <span className="ui-badge__icon" aria-hidden="true">{icon}</span>}
+      {dot && <span className="size-1.5 flex-none rounded-full bg-current" aria-hidden="true" />}
+      {icon && <span className="inline-grid flex-none place-items-center" aria-hidden="true">{icon}</span>}
       {children}
     </span>
   );

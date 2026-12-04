@@ -27,15 +27,21 @@ export default function Alert({
   ...props
 }: AlertProps) {
   const Icon = defaultIcons[variant];
+  const variantClasses: Record<AlertVariant, string> = {
+    info: 'border-info-tint bg-info-tint text-info',
+    success: 'border-success-border bg-success-tint text-success-strong',
+    warning: 'border-warning-border bg-warning-tint text-warning-strong',
+    danger: 'border-danger-border bg-danger-tint text-danger-text',
+  };
 
   return (
     <div
-      className={`ui-alert ui-alert--${variant}${className ? ` ${className}` : ''}`}
+      className={`flex items-start gap-[10px] rounded-card border border-solid border-transparent px-[14px] py-3 text-[var(--ui-font-size-small)] leading-[var(--ui-line-height-body)] ${variantClasses[variant]}${className ? ` ${className}` : ''}`}
       role={role ?? (variant === 'danger' ? 'alert' : 'status')}
       {...props}
     >
-      <span className="ui-alert__icon" aria-hidden="true">{icon ?? <Icon size={16} />}</span>
-      <div className="ui-alert__content">
+      <span className="mt-px grid flex-none place-items-center" aria-hidden="true">{icon ?? <Icon size={16} />}</span>
+      <div className="min-w-0 flex-1">
         {title && <strong className="mb-1 block font-semibold">{title}</strong>}
         {children}
       </div>

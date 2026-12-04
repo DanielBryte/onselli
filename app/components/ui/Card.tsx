@@ -17,13 +17,12 @@ export default function Card({
   children,
   ...props
 }: CardProps) {
-  const paddingClass = padding === 'none' ? 'p-0' : padding === 'sm' ? 'p-3' : padding === 'lg' ? 'ui-card--p6' : '';
-  const hoverClass = hoverable ? 'ui-card--hover' : '';
-  const flatClass = flat ? 'ui-card--flat' : '';
-  const elevatedClass = elevated && !flat ? 'ui-card--elevated' : '';
+  const paddingClass = padding === 'none' ? 'p-0' : padding === 'sm' ? 'p-3' : padding === 'lg' ? 'p-space-6' : 'p-space-4';
+  const hoverClass = hoverable ? 'hover:border-border-hover' : '';
+  const elevationClass = flat ? 'shadow-none' : elevated ? 'shadow-[var(--ui-shadow-raised)]' : 'shadow-none';
 
   return (
-    <div className={`ui-card ${paddingClass} ${hoverClass} ${flatClass} ${elevatedClass} ${className}`.trim()} {...props}>
+    <div className={`rounded-card border border-border bg-surface ${paddingClass} ${hoverClass} ${elevationClass} transition-[border-color,box-shadow] duration-150 ease-in-out ${className}`.trim()} {...props}>
       {children}
     </div>
   );
