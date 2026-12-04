@@ -48,18 +48,18 @@ export function PublicCartProvider({ creatorSlug, children }: { creatorSlug: str
   function checkout() { setOpen(false); router.push(`/checkout/start?cart=${encodeURIComponent(creatorSlug)}`); }
   return <CartContext.Provider value={value}>
     {children}
-    {open && <div className="public-cart-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setOpen(false); }}>
-      <section className="public-cart-panel" role="dialog" aria-modal="true" aria-labelledby="public-cart-title">
-        <header><div><span className="section-kicker">YOUR ORDER</span><h2 id="public-cart-title">Shopping cart</h2></div><button ref={closeButtonRef} type="button" onClick={() => setOpen(false)} aria-label="Close cart"><X size={20} /></button></header>
+    {open && <div className="fixed inset-0 z-[200] flex justify-end bg-[rgba(10,20,15,.38)]" onMouseDown={(event) => { if (event.target === event.currentTarget) setOpen(false); }}>
+      <section className="relative flex h-screen w-[min(420px,100vw)] flex-col overflow-hidden border-l border-border bg-white animate-[cart-slide-in_.22s_cubic-bezier(.25,.46,.45,.94)]" role="dialog" aria-modal="true" aria-labelledby="public-cart-title">
+        <header className="flex shrink-0 items-center justify-between border-b border-[#f0f4f1] px-5 pb-4 pt-5"><div className="grid gap-0.5"><span className="text-[9.5px] font-extrabold uppercase tracking-[.1em] text-disabled">YOUR ORDER</span><h2 className="m-0 text-[17px] font-bold tracking-[-.025em] text-ink" id="public-cart-title">Shopping cart</h2></div><button className="grid size-[34px] shrink-0 place-items-center rounded-lg border border-border bg-white text-muted transition-[border-color,color] hover:border-border-hover hover:text-ink" ref={closeButtonRef} type="button" onClick={() => setOpen(false)} aria-label="Close cart"><X size={20} /></button></header>
         {lines.length ? <>
-          <ul className="public-cart-lines">{lines.map((item) => <li key={item.productId}>
-            <div className="public-cart-line-copy"><strong>{item.title}</strong><span>{money(item.priceMinor, item.currency)} each</span></div>
-            <div className="public-cart-line-actions"><div className="public-cart-quantity"><button type="button" onClick={() => change(item.productId, -1)} aria-label={`Reduce ${item.title} quantity`}><Minus size={14} /></button><span>{item.quantity}</span><button type="button" onClick={() => change(item.productId, 1)} aria-label={`Increase ${item.title} quantity`}><Plus size={14} /></button></div><strong>{money((BigInt(item.priceMinor) * BigInt(item.quantity)).toString(), item.currency)}</strong><button className="public-cart-remove" type="button" onClick={() => remove(item.productId)} aria-label={`Remove ${item.title}`}><Trash2 size={16} /></button></div>
+          <ul className="m-0 flex flex-1 list-none flex-col gap-0 overflow-y-auto px-5 py-0">{lines.map((item) => <li className="flex flex-col gap-2.5 border-b border-[#f0f4f1] py-4" key={item.productId}>
+            <div className="grid gap-[3px]"><strong className="text-[13.5px] font-[650] leading-[1.35] text-ink">{item.title}</strong><span className="text-xs text-disabled">{money(item.priceMinor, item.currency)} each</span></div>
+            <div className="flex items-center gap-2.5"><div className="inline-flex items-center overflow-hidden rounded-lg border border-border"><button className="grid size-[30px] place-items-center border-0 bg-transparent text-ink-secondary transition-colors hover:bg-surface-hover" type="button" onClick={() => change(item.productId, -1)} aria-label={`Reduce ${item.title} quantity`}><Minus size={14} /></button><span className="min-w-7 border-x border-border text-center text-[13px] font-semibold leading-[30px] text-ink">{item.quantity}</span><button className="grid size-[30px] place-items-center border-0 bg-transparent text-ink-secondary transition-colors hover:bg-surface-hover" type="button" onClick={() => change(item.productId, 1)} aria-label={`Increase ${item.title} quantity`}><Plus size={14} /></button></div><strong className="ml-auto text-[13px] font-[650] text-ink">{money((BigInt(item.priceMinor) * BigInt(item.quantity)).toString(), item.currency)}</strong><button className="grid size-[30px] place-items-center rounded-[7px] border-0 bg-transparent text-disabled transition-[color,background-color] hover:bg-danger-tint hover:text-danger" type="button" onClick={() => remove(item.productId)} aria-label={`Remove ${item.title}`}><Trash2 size={16} /></button></div>
           </li>)}</ul>
-          <div className="public-cart-total"><span>Total · {lines[0]?.currency}</span><strong>{money(total.toString(), lines[0]?.currency ?? 'NGN')}</strong></div>
-          <p className="public-cart-note">Your name and email are collected securely at checkout.</p>
-          <button type="button" className="public-cart-checkout" onClick={checkout}>Continue to checkout<ArrowRight size={17} /></button>
-        </> : <div className="public-cart-empty"><ShoppingBag size={24} /><p>Your cart is empty.</p><span>Add an item from this creator’s store to get started.</span></div>}
+          <div className="flex shrink-0 items-baseline justify-between gap-3 border-t border-border px-5 py-[14px]"><span className="text-xs font-medium text-muted">Total · {lines[0]?.currency}</span><strong className="text-xl font-[750] tracking-[-.03em] text-ink">{money(total.toString(), lines[0]?.currency ?? 'NGN')}</strong></div>
+          <p className="m-0 shrink-0 px-5 pb-2.5 text-[11px] text-disabled">Your name and email are collected securely at checkout.</p>
+          <button type="button" className="mx-5 mb-5 flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-[10px] border-0 bg-brand text-sm font-[650] leading-none text-white transition-colors hover:bg-brand-strong" onClick={checkout}>Continue to checkout<ArrowRight size={17} /></button>
+        </> : <div className="flex flex-1 flex-col items-center justify-center gap-2 px-6 py-10 text-center text-disabled"><ShoppingBag className="mb-1 text-disabled" size={24} /><p className="m-0 text-sm font-semibold text-ink-secondary">Your cart is empty.</p><span className="max-w-[240px] text-[12.5px] leading-[1.5] text-disabled">Add an item from this creator’s store to get started.</span></div>}
       </section>
     </div>}
   </CartContext.Provider>;
@@ -69,14 +69,14 @@ export function AddToCartButton({ item }: { item: CartLine }) {
   const cart = useContext(CartContext);
   const [message, setMessage] = useState('');
   if (!cart) return null;
-  return <div className="public-add-cart-wrap"><button type="button" className="public-add-cart" onClick={() => { const accepted = cart.add(item); setMessage(accepted ? '' : 'Your cart uses another currency. Finish or clear it before adding this item.'); cart.open(); }}><ShoppingBag size={17} /> Add to cart</button>{message && <span className="public-add-cart-message" role="status">{message}</span>}</div>;
+  return <div><button type="button" className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-[7px] rounded-[9px] border border-border-hover bg-white text-[13.5px] font-semibold leading-none text-brand transition-[border-color,background-color] hover:border-brand hover:bg-surface-hover" onClick={() => { const accepted = cart.add(item); setMessage(accepted ? '' : 'Your cart uses another currency. Finish or clear it before adding this item.'); cart.open(); }}><ShoppingBag size={17} /> Add to cart</button>{message && <span role="status">{message}</span>}</div>;
 }
 
 export function CartTrigger() {
   const cart = useContext(CartContext);
   if (!cart) return null;
   const count = cart.lines.reduce((n, item) => n + item.quantity, 0);
-  return <button type="button" className="public-cart-trigger" onClick={cart.open} aria-label={`Open cart, ${count} items`}>
-    <ShoppingBag size={18} /><span>Cart</span>{count > 0 && <b>{count}</b>}
+  return <button type="button" className="inline-flex h-9 min-h-9 shrink-0 cursor-pointer items-center gap-[7px] whitespace-nowrap rounded-[9px] border border-border bg-white px-[14px] text-[13px] font-semibold text-ink transition-all hover:border-brand-strong hover:bg-surface hover:text-display-strong max-[760px]:px-[10px]" onClick={cart.open} aria-label={`Open cart, ${count} items`}>
+    <ShoppingBag className="shrink-0" size={18} /><span className="max-[760px]:hidden">Cart</span>{count > 0 && <b className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-display px-[5px] text-[10px] font-[750] leading-none text-white">{count}</b>}
   </button>;
 }

@@ -1,4 +1,5 @@
 'use client';
+import Input from '@/app/components/ui/Input';
 
 import WorkspaceSelect from '@/app/components/ui/WorkspaceSelect';
 import ProductDescriptionEditor from '@/app/components/ui/ProductDescriptionEditor';
@@ -29,6 +30,7 @@ import {
   X,
 } from 'lucide-react';
 import { useCreatorWorkspaceIdentity } from './CreatorWorkspaceIdentity';
+import { productComposerClass, productCreateDraftButtonClass, productCreatePrimaryButtonClass, productCreateSurfaceClass, productPreviewCoverTypeClass, productPreviewStyles, workspaceButtonClass, workspaceButtonOutlineClass, workspaceContentClass } from './workspaceStyles';
 import { currencyMinorToDecimal, decimalToCurrencyMinor } from '@/lib/money.mjs';
 import { normalizeProductDescription } from '@/lib/product-description.mjs';
 import { generateProductSlug } from '@/lib/product-slug';
@@ -634,22 +636,22 @@ export default function ProductCreateFlow({
   }
 
   return (
-    <div className="creator-dashboard__body studio-overview product-editor product-create product-create--single-page">
-      <header className="product-create__topbar">
+    <div className={`${workspaceContentClass} ${productComposerClass} creator-dashboard__body product-editor product-create product-create--single-page`}>
+      <header className="sticky top-0 z-[30] isolate grid min-h-[78px] grid-cols-[48px_minmax(0,1fr)_auto] items-center gap-4 mx-0 border-b border-[#dfe2e6] bg-[#f0f1f3] px-0 py-3 max-[700px]:grid-cols-[42px_minmax(0,1fr)] max-[700px]:grid-rows-[44px_48px] max-[700px]:gap-x-3 max-[700px]:gap-y-2 max-[700px]:min-h-0">
         <button
           type="button"
-          className="product-create__back"
+          className="inline-grid h-12 w-12 flex-none cursor-pointer place-items-center col-start-1 row-start-1 justify-self-start rounded-xl border border-[#e0e3e6] bg-[#e9eaec] text-[#33383a] transition-[background-color,transform] duration-150 ease-in-out hover:border-[#d5dadd] hover:bg-[#e2e4e6] active:scale-[.97] focus-visible:outline-3 focus-visible:outline-offset-[3px] focus-visible:outline-[#8ebca4] max-[700px]:h-[42px] max-[700px]:w-[42px]"
           onClick={onCancel}
           aria-label="Back to products"
           title="Back to products"
         >
           <ArrowLeft size={21} />
         </button>
-        <h1>{type === 'course' ? 'Create a course' : 'What are you offering?'}</h1>
-        <div className="product-create__top-actions">
+        <h1 className="absolute top-1/2 left-1/2 m-0 w-max max-w-[calc(100%-540px)] -translate-x-1/2 -translate-y-1/2 text-center text-[25px] leading-[1.2] font-[680] tracking-[-.04em] text-[#17191a] max-[1100px]:static max-[1100px]:col-start-2 max-[1100px]:row-start-1 max-[1100px]:w-auto max-[1100px]:max-w-none max-[1100px]:translate-x-0 max-[1100px]:translate-y-0 max-[1100px]:text-left max-[1100px]:text-[21px] max-[700px]:text-[18px] max-[380px]:text-base">{type === 'course' ? 'Create a course' : 'What are you offering?'}</h1>
+        <div className="product-create__top-actions col-start-3 row-start-1 flex items-center justify-self-end gap-[10px] max-[700px]:col-span-full max-[700px]:col-start-1 max-[700px]:row-start-2 max-[700px]:w-full max-[700px]:justify-self-stretch max-[700px]:gap-2 max-[380px]:gap-[6px]">
           <button
             type="button"
-            className="product-create__preview-toggle"
+            className="inline-grid h-12 w-12 flex-none cursor-pointer place-items-center col-start-1 row-start-1 justify-self-start rounded-xl border border-[#e0e3e6] bg-[#e9eaec] text-[#33383a] transition-[background-color,transform] duration-150 ease-in-out hover:border-[#d5dadd] hover:bg-[#e2e4e6] active:scale-[.97] focus-visible:outline-3 focus-visible:outline-offset-[3px] focus-visible:outline-[#8ebca4] max-[700px]:h-[46px] max-[700px]:w-12"
             onClick={() => setPreviewOpen((open) => !open)}
             aria-label={previewOpen ? 'Hide buyer preview' : 'Show buyer preview'}
             aria-expanded={previewOpen}
@@ -660,7 +662,7 @@ export default function ProductCreateFlow({
             {previewOpen ? <EyeOff size={20} /> : <Eye size={20} />}
           </button>
           <button
-            className="product-create__save-draft"
+            className={`${productCreateDraftButtonClass} product-create__save-draft`}
             type={type === 'course' && courseStep < 2 ? 'button' : 'submit'}
             form={type === 'course' && courseStep < 2 ? undefined : 'product-create-form'}
             name={type === 'course' && courseStep < 2 ? undefined : 'submitIntent'}
@@ -682,7 +684,7 @@ export default function ProductCreateFlow({
           >
             {busy && activeSubmitIntent === 'draft' ? (
               <>
-                Saving draft… <Loader2 size={16} className="product-create__button-spinner" />
+                Saving draft… <Loader2 size={16} className="h-4 w-4 flex-none animate-spin" />
               </>
             ) : (
               'Save as draft'
@@ -691,7 +693,7 @@ export default function ProductCreateFlow({
           {type === 'course' && courseStep < 2 ? (
             <button
               type="button"
-              className="product-create__publish"
+              className={`${productCreatePrimaryButtonClass} product-create__publish`}
               disabled={busy || (courseStep === 1 && !createdProductId)}
               onClick={() => {
                 if (courseStep === 0) void prepareContentDraft(false);
@@ -700,7 +702,7 @@ export default function ProductCreateFlow({
             >
               {busy ? (
                 <>
-                  Saving… <Loader2 size={16} className="product-create__button-spinner" />
+                  Saving… <Loader2 size={16} className="h-4 w-4 flex-none animate-spin" />
                 </>
               ) : courseStep === 0 ? (
                 'Save & continue'
@@ -710,7 +712,7 @@ export default function ProductCreateFlow({
             </button>
           ) : (
             <button
-              className="product-create__publish"
+              className={`${productCreatePrimaryButtonClass} product-create__publish`}
               type="submit"
               form="product-create-form"
               name="submitIntent"
@@ -723,7 +725,7 @@ export default function ProductCreateFlow({
                   `Uploading ${uploadProgress.percent}%`
                 ) : (
                   <>
-                    Publishing… <Loader2 size={16} className="product-create__button-spinner" />
+                    Publishing… <Loader2 size={16} className="h-4 w-4 flex-none animate-spin" />
                   </>
                 )
               ) : (
@@ -734,14 +736,14 @@ export default function ProductCreateFlow({
         </div>
       </header>
       {type === 'course' && (
-        <nav className="course-create-steps" aria-label="Course setup steps">
+        <nav className="mx-auto mt-[18px] mb-[26px] flex w-max max-w-full items-center justify-center gap-2 rounded-full border border-[#e2e8e4] bg-surface px-2 py-[5px] shadow-[0_1px_3px_rgba(16,36,25,0.04)] max-sm:gap-1 max-sm:rounded-xl max-sm:p-1" aria-label="Course setup steps">
           {['Basics', 'Curriculum', 'Pricing & publish'].map((label, index) => {
             const isAccessible = index === 0 || !!createdProductId;
             return (
               <button
                 type="button"
                 key={label}
-                className={courseStep === index ? 'is-current' : courseStep > index ? 'is-complete' : ''}
+                className={`inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border px-4 py-[7px] text-[13px] leading-none font-semibold text-[#64746a] transition-all duration-150 enabled:hover:bg-[#f7faf8] enabled:hover:text-[#111827] disabled:cursor-not-allowed disabled:opacity-45 max-sm:px-2.5 max-sm:py-1.5 max-sm:text-xs ${courseStep === index ? 'border-[#b8ded0] bg-brand-tint font-bold text-display-strong' : courseStep > index ? 'text-[#111827]' : 'border-transparent bg-transparent'}`}
                 disabled={!isAccessible}
                 onClick={() => {
                   if (isAccessible) {
@@ -750,20 +752,20 @@ export default function ProductCreateFlow({
                 }}
                 aria-current={courseStep === index ? 'step' : undefined}
               >
-                <span>{index + 1}</span>
+                <span className={`grid size-[22px] place-items-center rounded-full text-[11px] font-bold transition-all duration-150 max-sm:size-[18px] max-sm:text-[10px] ${courseStep === index ? 'bg-brand text-surface' : courseStep > index ? 'bg-[#d4ede1] text-display-strong' : 'bg-[#f0f4f1] text-[#111827]'}`}>{index + 1}</span>
                 {label}
               </button>
             );
           })}
         </nav>
       )}
-      <form id="product-create-form" className="product-editor__layout" onSubmit={submit} noValidate>
-        <section className="product-editor__form" data-product-type={type}>
-          {type === 'course' && courseStep === 0 && <section className="course-create-step-heading"><h2>Start with the course basics</h2><p>Give learners a clear idea of what they’ll learn. You can refine these details later.</p></section>}
+      <form id="product-create-form" className="block w-full max-w-none m-0 px-0 pt-px pb-0" onSubmit={submit} noValidate>
+        <section className={productCreateSurfaceClass} data-product-type={type}>
+          {type === 'course' && courseStep === 0 && <section className="mb-6"><h2 className="m-0 mb-1.5 text-[22px] leading-[1.25] font-bold tracking-[-0.03em] text-[#111827]">Start with the course basics</h2><p className="m-0 text-[13.5px] leading-[1.55] text-[#66766c]">Give learners a clear idea of what they’ll learn. You can refine these details later.</p></section>}
           <section className="product-create__section" hidden={type === 'course' && courseStep !== 0}>
             <div className={`field ${fieldErrors.title ? 'has-error' : ''}`}>
               <label htmlFor="offer-title">{copy.titleLabel}</label>
-              <input
+              <Input
                 id="offer-title"
                 value={title}
                 onChange={(event) => {
@@ -822,36 +824,37 @@ export default function ProductCreateFlow({
             </div>
             <div className={`field ${fieldErrors.cover ? 'has-error' : ''}`}>
               <label>
-                Cover image <span className="studio-optional">Optional</span>
+                Cover image <span className="text-[8px] font-medium text-[#9ba49c]">Optional</span>
               </label>
-              <div className="cover-image-picker">
+              <div className="mt-0.5 flex items-center gap-6 max-[700px]:items-start max-[700px]:gap-[14px] max-[520px]:gap-[13px]">
                 <button
                   type="button"
-                  className="product-create__cover-upload"
+                  className={`relative flex aspect-square min-h-40 w-40 min-w-40 flex-col items-center justify-center gap-[9px] overflow-hidden rounded-[13px] border-[1.5px] border-dashed bg-white p-[14px] text-center text-[#111827] transition hover:-translate-y-px hover:border-[#0a6b4c] hover:bg-[#f7fbf8] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#cfe5d8] focus-visible:outline-offset-2 max-[700px]:min-h-28 max-[700px]:w-28 max-[700px]:min-w-28 max-[520px]:min-h-[104px] max-[520px]:w-[104px] max-[520px]:min-w-[104px] max-[520px]:p-[10px] ${fieldErrors.cover ? 'border-[#c93d35]' : 'border-[#8f9993]'}`}
                   onClick={() => setCoverPickerOpen(true)}
                   aria-label={coverPreviewUrl ? 'Change cover image' : 'Add cover image'}
                 >
                   {coverPreviewUrl ? (
                     <>
-                      <img src={coverPreviewUrl} alt="" />
-                      <span className="product-create__cover-change">Change image</span>
+                      <img className="absolute inset-0 size-full object-cover" src={coverPreviewUrl} alt="" />
+                      <span className="absolute right-[7px] bottom-[7px] left-[7px] rounded-[7px] bg-[#12271dcc] px-[5px] py-[7px] text-[11px] font-semibold leading-[1.2] text-white">Change image</span>
                     </>
                   ) : (
                     <>
                       <ImagePlus size={22} aria-hidden="true" />
-                      <strong>Add cover image</strong>
+                      <strong className="text-[13px] font-semibold">Add cover image</strong>
                     </>
                   )}
                 </button>
-                <div className="product-create__cover-guidance">
-                  <strong>
+                <div className="grid max-w-[440px] justify-items-start gap-[6px] max-[520px]:gap-[5px]">
+                  <strong className="[overflow-wrap:anywhere] text-base font-semibold leading-[1.4] text-[#111827] max-[700px]:text-[13px] max-[520px]:text-xs">
                     {coverFile?.name || (coverPreviewUrl ? 'Cover image added' : 'Add a cover buyers will recognize')}
                   </strong>
-                  <span>Use a square image for the best fit. Recommended size: 1080 × 1080 px.</span>
-                  <small>JPG, PNG, WebP or GIF · up to 8 MB</small>
+                  <span className="text-[15px] leading-[1.55] text-[#596b60] max-[700px]:text-[13px] max-[520px]:text-xs">Use a square image for the best fit. Recommended size: 1080 × 1080 px.</span>
+                  <small className="text-[13px] leading-[1.5] text-[#87938b] max-[520px]:text-[11px]">JPG, PNG, WebP or GIF · up to 8 MB</small>
                   {coverPreviewUrl && (
                     <button
                       type="button"
+                      className="mt-[3px] cursor-pointer bg-transparent p-0 text-xs font-semibold text-display-strong underline underline-offset-[3px]"
                       onClick={() => {
                         setCoverFile(null);
                         setCoverAssetId(null);
@@ -864,25 +867,25 @@ export default function ProductCreateFlow({
                   )}
                 </div>
               </div>
-              <small className="product-create__cover-fallback">
+              <small className="text-[13px] leading-[1.5] text-[#87938b] max-[520px]:text-[11px]">
                 {coverFile
                   ? 'This image will be uploaded when you save.'
                   : 'No image? We’ll create a clean cover using your title.'}
               </small>
               {fieldErrors.cover && <p className="field-error" role="alert">{fieldErrors.cover}</p>}
             </div>
-            <div className="product-static-url-display">
-              <span className="product-static-url-label">Page link</span>
-              <p className="product-static-url-value">
+            <div className="mt-[18px] flex flex-col gap-1 rounded-lg border border-[var(--ui-color-border)] bg-[var(--ui-color-canvas)] px-[14px] py-3">
+              <span className="text-[11px] font-semibold uppercase tracking-[.05em] text-[var(--ui-color-muted)]">Page link</span>
+              <p className="m-0 break-all font-mono text-[13.5px] font-semibold text-[var(--ui-color-ink)]">
                 onselli.com/c/{workspaceSlug || '...'}/{slug}
               </p>
-              <small className="product-static-url-hint">Unique permanent link automatically generated for this product.</small>
+              <small className="m-0 text-[11.5px] text-[var(--ui-color-disabled)]">Unique permanent link automatically generated for this product.</small>
             </div>
-            {type === 'download' && <p className="product-editor__callout">{copy.nextStep}</p>}
+            {type === 'download' && <p className="rounded-[9px] border border-[#f0dfb6] bg-[#fff9e9] px-3 py-[10px] text-[11px] leading-[1.55] text-[#795914] max-[700px]:text-xs">{copy.nextStep}</p>}
           </section>
           {type !== 'course' && <section className="product-create__section">
             <h2>Set your {copy.noun} price</h2>
-            <p className="product-editor__intro">
+            <p className="mt-0 mb-[25px] max-w-[680px] text-sm leading-[1.5] text-[#5f6f65]">
               Set your price in NGN or USD.
             </p>
             {type === 'payment_link' && (
@@ -890,6 +893,7 @@ export default function ProductCreateFlow({
                 <label htmlFor="amount-type">Amount</label>
                 <WorkspaceSelect
                   id="amount-type"
+                  className="min-h-16 rounded-[17px] px-5 py-0 text-lg font-semibold leading-[1.45] [font-variant-numeric:lining-nums] whitespace-nowrap max-[700px]:min-h-14 max-[700px]:rounded-[14px] max-[700px]:px-4 max-[700px]:text-base [.field.has-error_&]:border-[#c93d35]"
                   value={amountType}
                   onChange={(event) => {
                     const next = event.target.value as typeof amountType;
@@ -907,6 +911,7 @@ export default function ProductCreateFlow({
                 <label htmlFor="offer-currency">Main price currency</label>
                 <WorkspaceSelect
                   id="offer-currency"
+                  className="min-h-16 rounded-[17px] px-5 py-0 text-lg font-semibold leading-[1.45] [font-variant-numeric:lining-nums] whitespace-nowrap max-[700px]:min-h-14 max-[700px]:rounded-[14px] max-[700px]:px-4 max-[700px]:text-base [.field.has-error_&]:border-[#c93d35]"
                   value={currency}
                   onChange={(event) => {
                     const nextCurrency = event.target.value as 'NGN' | 'USD';
@@ -941,9 +946,10 @@ export default function ProductCreateFlow({
                   ? 'Minimum amount (NGN)'
                   : `Price (${currency})`}
               </label>
-              <div className="studio-naira-input">
-                <span>{currency === 'NGN' ? '₦' : '$'}</span>
-                <input
+              <div className="mt-0 flex min-h-16 items-center rounded-[17px] border-2 border-transparent bg-[#f0f0f1] transition-[border-color,background-color] duration-150 focus-within:border-[#087653] focus-within:bg-white [.field.has-error_&]:border-[#c93d35] max-[700px]:min-h-14">
+                <span className="shrink-0 pl-5 text-sm text-[#65756b]">{currency === 'NGN' ? '₦' : '$'}</span>
+                <Input
+                  className="min-h-[58px] min-w-0 flex-1 m-0 !border-0 !rounded-none !bg-transparent px-4 py-0 text-lg !shadow-none !outline-none max-[700px]:min-h-[50px]"
                   id="offer-price"
                   aria-invalid={Boolean(fieldErrors.price)}
                   aria-describedby={fieldErrors.price ? 'offer-price-error' : undefined}
@@ -975,9 +981,9 @@ export default function ProductCreateFlow({
             </div>
             <div className="field">
               <label htmlFor="sales-cap">
-                Sales limit <span className="studio-optional">Optional</span>
+                Sales limit <span className="text-[8px] font-medium text-[#9ba49c]">Optional</span>
               </label>
-              <input
+              <Input
                 id="sales-cap"
                 type="number"
                 min="1"
@@ -991,7 +997,7 @@ export default function ProductCreateFlow({
           </section>}
           {type === 'course' && (
             <section className="product-create__section" hidden={courseStep !== 1} aria-hidden={courseStep !== 1}>
-              <div className="course-create-step-heading"><h2>Build your curriculum</h2><p>Organize the course into modules, then add text, video, or quiz lessons. Upload a video or use a YouTube or Vimeo link.</p></div>
+              <div className="mb-6"><h2 className="m-0 mb-1.5 text-[22px] leading-[1.25] font-bold tracking-[-0.03em] text-[#111827]">Build your curriculum</h2><p className="m-0 text-[13.5px] leading-[1.55] text-[#66766c]">Organize the course into modules, then add text, video, or quiz lessons. Upload a video or use a YouTube or Vimeo link.</p></div>
               {createdProductId ? (
                 <CourseCurriculumEditor
                   key={createdProductId}
@@ -1000,7 +1006,7 @@ export default function ProductCreateFlow({
                 />
               ) : (
                 <button
-                  className="button button--outline"
+                  className={`${workspaceButtonClass} ${workspaceButtonOutlineClass}`}
                   type="button"
                   onClick={() => void prepareContentDraft()}
                   disabled={busy}
@@ -1016,9 +1022,9 @@ export default function ProductCreateFlow({
               hidden={courseStep !== 2}
               aria-hidden={courseStep !== 2}
             >
-              <div className="course-create-step-heading">
-                <h2>Set your course price</h2>
-                <p>
+              <div className="mb-6">
+                <h2 className="m-0 mb-1.5 text-[22px] leading-[1.25] font-bold tracking-[-0.03em] text-[#111827]">Set your course price</h2>
+                <p className="m-0 text-[13.5px] leading-[1.55] text-[#66766c]">
                   Choose what learners pay. You can save as a draft and publish when the curriculum
                   is ready.
                 </p>
@@ -1027,6 +1033,7 @@ export default function ProductCreateFlow({
                 <label htmlFor="offer-currency">Main price currency</label>
                 <WorkspaceSelect
                   id="offer-currency"
+                  className="min-h-16 rounded-[17px] px-5 py-0 text-lg font-semibold leading-[1.45] [font-variant-numeric:lining-nums] whitespace-nowrap max-[700px]:min-h-14 max-[700px]:rounded-[14px] max-[700px]:px-4 max-[700px]:text-base [.field.has-error_&]:border-[#c93d35]"
                   value={currency}
                   onChange={(event) => setCurrency(event.target.value as 'NGN' | 'USD')}
                 >
@@ -1036,9 +1043,10 @@ export default function ProductCreateFlow({
               </div>
               <div className={`field ${fieldErrors.price ? 'has-error' : ''}`}>
                 <label htmlFor="offer-price">Price ({currency})</label>
-                <div className="studio-naira-input">
-                  <span>{currency === 'NGN' ? '₦' : '$'}</span>
-                  <input
+                <div className="mt-0 flex min-h-16 items-center rounded-[17px] border-2 border-transparent bg-[#f0f0f1] transition-[border-color,background-color] duration-150 focus-within:border-[#087653] focus-within:bg-white [.field.has-error_&]:border-[#c93d35] max-[700px]:min-h-14">
+                  <span className="shrink-0 pl-5 text-sm text-[#65756b]">{currency === 'NGN' ? '₦' : '$'}</span>
+                  <Input
+                    className="min-h-[58px] min-w-0 flex-1 m-0 !border-0 !rounded-none !bg-transparent px-4 py-0 text-lg !shadow-none !outline-none max-[700px]:min-h-[50px]"
                     id="offer-price"
                     inputMode="decimal"
                     value={price}
@@ -1063,9 +1071,9 @@ export default function ProductCreateFlow({
               </div>
               <div className="field">
                 <label htmlFor="sales-cap">
-                  Sales limit <span className="studio-optional">Optional</span>
+                  Sales limit <span className="text-[8px] font-medium text-[#9ba49c]">Optional</span>
                 </label>
-                <input
+                <Input
                   id="sales-cap"
                   type="number"
                   min="1"
@@ -1076,10 +1084,10 @@ export default function ProductCreateFlow({
                 />
               </div>
               <div
-                className={`product-create__attestation${fieldErrors.attestation ? ' has-error' : ''}`}
+                className={`product-create__attestation mt-5${fieldErrors.attestation ? ' has-error' : ''}`}
               >
-                <label htmlFor="offer-content-attestation">
-                  <input
+                <label className="flex cursor-pointer items-start gap-3 text-[13px] font-medium leading-[1.6] text-[#252a27] [&>input]:mt-[3px] [&>input]:size-[19px] [&>input]:flex-none [&>input]:accent-[#087653]" htmlFor="offer-content-attestation">
+                  <Input
                     id="offer-content-attestation"
                     type="checkbox"
                     required
@@ -1089,7 +1097,7 @@ export default function ProductCreateFlow({
                       clearFieldError('attestation');
                     }}
                   />
-                  <span>
+                  <span className="min-w-0 flex-1">
                     I confirm I own or have permission to sell this content and it follows Onselli’s{' '}
                     <a href="/legal/terms" target="_blank" rel="noreferrer">
                       content rules
@@ -1116,39 +1124,40 @@ export default function ProductCreateFlow({
           {type === 'bundle' && (
             <section className="product-create__section">
               <h2>Choose what buyers get</h2>
-              <p className="product-editor__intro">
+              <p className="mt-0 mb-[25px] max-w-[680px] text-sm leading-[1.5] text-[#5f6f65]">
                 Choose 2–20 of your published courses or downloads. Buyers receive every selected product.
               </p>
-              <div className="bundle-editor product-create__bundle-picker">
-                <p className="bundle-editor__count" aria-live="polite">
+              <div className="mt-[21px] grid gap-[14px] rounded-[14px] border border-[#dfe9e2] bg-[#fbfdfb] p-[18px]">
+                <p className="m-0 text-[13px] font-semibold text-[#111827]" aria-live="polite">
                   {bundleSelection.length} of 20 selected · {currency} only
                 </p>
                 {bundleError && bundleProducts.length > 0 && <p className="field-error" role="alert">{bundleError}</p>}
                 {bundleLoading ? (
-                  <p className="product-create__bundle-message" role="status">Loading your published products…</p>
+                  <p className="m-0 text-[13px] leading-[1.5] text-[#68786e]" role="status">Loading your published products…</p>
                 ) : bundleError && bundleProducts.length === 0 ? (
-                  <div className="product-create__bundle-empty">
-                    <strong>Couldn’t load your products</strong>
-                    <span>{bundleError}</span>
-                    <button className="button button--outline" type="button" onClick={() => setBundleRefresh((value) => value + 1)}>Try again</button>
+                  <div className="grid gap-[5px] rounded-[14px] border border-[#e2e4e6] bg-[#f5f5f6] p-6 text-[#111827]">
+                    <strong className="text-sm">Couldn’t load your products</strong>
+                    <span className="text-[13px] leading-[1.5] text-[#68786e]">{bundleError}</span>
+                    <button className={`${workspaceButtonClass} ${workspaceButtonOutlineClass} mt-2 w-fit`} type="button" onClick={() => setBundleRefresh((value) => value + 1)}>Try again</button>
                   </div>
                 ) : bundleProducts.length === 0 ? (
-                  <div className="product-create__bundle-empty">
-                    <strong>No courses or downloads yet</strong>
-                    <span>Publish a course or digital download first. It will appear here to add to your bundle.</span>
+                  <div className="grid gap-[5px] rounded-[14px] border border-[#e2e4e6] bg-[#f5f5f6] p-6 text-[#111827]">
+                    <strong className="text-sm">No courses or downloads yet</strong>
+                    <span className="text-[13px] leading-[1.5] text-[#68786e]">Publish a course or digital download first. It will appear here to add to your bundle.</span>
                   </div>
                 ) : eligibleBundleProducts.length === 0 ? (
-                  <div className="product-create__bundle-empty">
-                    <strong>No published products in {currency}</strong>
-                    <span>Publish a course or download in {currency}, or change the bundle currency above.</span>
+                  <div className="grid gap-[5px] rounded-[14px] border border-[#e2e4e6] bg-[#f5f5f6] p-6 text-[#111827]">
+                    <strong className="text-sm">No published products in {currency}</strong>
+                    <span className="text-[13px] leading-[1.5] text-[#68786e]">Publish a course or download in {currency}, or change the bundle currency above.</span>
                   </div>
                 ) : (
-                  <div className="bundle-editor__list" role="group" aria-label="Products included in this bundle">
+                  <div className="overflow-hidden rounded-[14px] border border-[#e2e4e6] bg-white" role="group" aria-label="Products included in this bundle">
                     {eligibleBundleProducts.map((product) => {
                       const checked = bundleSelection.includes(product.id);
                       return (
-                        <label className="bundle-editor__item" key={product.id}>
-                          <input
+                        <label className="relative flex min-h-[76px] cursor-pointer items-center gap-3 border-b border-[#edf1ee] px-[18px] py-[15px] last:border-b-0 max-[560px]:gap-2 max-[560px]:px-3" key={product.id}>
+                          <Input
+                            className="peer sr-only"
                             type="checkbox"
                             checked={checked}
                             disabled={!checked && bundleSelection.length >= 20}
@@ -1159,19 +1168,23 @@ export default function ProductCreateFlow({
                                 : current.length < 20 ? [...current, product.id] : current);
                             }}
                           />
-                          <span className="bundle-editor__check" aria-hidden="true">{checked ? '✓' : ''}</span>
-                          <span className="bundle-editor__details">
-                            <strong>{product.title}</strong>
-                            <small>{product.type === 'course' ? 'Online course' : 'Digital download'} · Published</small>
+                          <span className="flex size-5 shrink-0 items-center justify-center rounded-full border border-[#cbd8cf] bg-white text-[12px] text-[#075c41] peer-checked:border-[#0a6b4c] peer-checked:bg-[#e4f3eb] peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-[#b7d9c8] peer-focus-visible:outline-offset-2" aria-hidden="true">{checked ? '✓' : ''}</span>
+                          <span className="min-w-0 flex-1">
+                            <strong className="block truncate text-[15px] font-semibold text-[#111827]">{product.title}</strong>
+                            <small className="block text-[13px] text-[#68786e]">{product.type === 'course' ? 'Online course' : 'Digital download'} · Published</small>
                           </span>
-                          <span>{money(product.priceMinor, product.currency)}</span>
+                          <span className="shrink-0 text-[13px] font-medium text-[#111827]">{money(product.priceMinor, product.currency)}</span>
                         </label>
                       );
                     })}
                   </div>
                 )}
                 {bundleProducts.length > 0 && eligibleBundleProducts.length > 0 && bundleSelection.length < 2 && (
-                  <small className="product-create__bundle-note">Select at least 2 products before publishing.</small>
+                  <small className="mt-[10px] block text-[13px] leading-[1.5] text-[#68786e]" role="status">
+                    {eligibleBundleProducts.length < 2
+                      ? 'Bundles need at least 2 published courses or downloads in the same currency. Publish another eligible product, then return here.'
+                      : 'Select at least 2 products before publishing.'}
+                  </small>
                 )}
               </div>
             </section>
@@ -1179,11 +1192,11 @@ export default function ProductCreateFlow({
           {type === 'download' && (
             <section className="product-create__section">
               <h2>Delivery</h2>
-              <p className="product-editor__intro">
+              <p className="mt-0 mb-[25px] max-w-[680px] text-sm leading-[1.5] text-[#5f6f65]">
                 Upload private files or add the secure link buyers receive after payment.
               </p>
               <div
-                className="product-editor__delivery-choice"
+                className="mt-[18px] grid grid-cols-2 gap-[10px] max-[700px]:grid-cols-1"
                 role="radiogroup"
                 aria-label="Delivery method"
               >
@@ -1196,7 +1209,7 @@ export default function ProductCreateFlow({
                   label="Upload files"
                   description="Files are delivered after a paid order."
                   icon={<Upload size={17} aria-hidden="true" />}
-                  className={deliveryMode === 'uploaded_files' ? 'is-selected' : ''}
+                  className="grid grid-cols-[18px_minmax(0,1fr)] items-start gap-[11px] rounded-[10px] p-[14px] text-[#111827] max-[700px]:p-3 [&>input]:col-start-1 [&>input]:row-start-1 [&>input]:mt-0.5 [&>input]:size-4 [&>input]:accent-[#15563d] [&>svg]:hidden [&>span]:col-start-2 [&_strong]:block [&_strong]:text-sm [&_strong]:font-semibold [&_strong]:text-[#111827] [&_small]:mt-1 [&_small]:block [&_small]:text-xs [&_small]:leading-[1.45] [&_small]:text-[#718078]"
                 />
                 <ChoiceCard
                   type="radio"
@@ -1207,12 +1220,13 @@ export default function ProductCreateFlow({
                   label="Use a secure link"
                   description="Redirect buyers to a URL after purchase."
                   icon={<Link2 size={17} aria-hidden="true" />}
-                  className={deliveryMode === 'external_link' ? 'is-selected' : ''}
+                  className="grid grid-cols-[18px_minmax(0,1fr)] items-start gap-[11px] rounded-[10px] p-[14px] text-[#111827] max-[700px]:p-3 [&>input]:col-start-1 [&>input]:row-start-1 [&>input]:mt-0.5 [&>input]:size-4 [&>input]:accent-[#15563d] [&>svg]:hidden [&>span]:col-start-2 [&_strong]:block [&_strong]:text-sm [&_strong]:font-semibold [&_strong]:text-[#111827] [&_small]:mt-1 [&_small]:block [&_small]:text-xs [&_small]:leading-[1.45] [&_small]:text-[#718078]"
                 />
               </div>
               {deliveryMode === 'uploaded_files' ? (
-                <div className={`product-editor__upload-box ${fieldErrors.delivery ? 'has-error' : ''}`}>
-                  <input
+                <div className={`relative mt-[15px] rounded-[10px] border border-dashed bg-[#fbfcfb] p-[14px] ${fieldErrors.delivery ? 'border-[#c93d35]' : 'border-[#cbd9cf]'}`}>
+                  <Input
+                    className="peer absolute size-px overflow-hidden [clip:rect(0,0,0,0)] whitespace-nowrap [clip-path:inset(50%)]"
                     id="download-files"
                     aria-invalid={Boolean(fieldErrors.delivery)}
                     aria-describedby={fieldErrors.delivery ? 'download-delivery-error' : undefined}
@@ -1238,21 +1252,22 @@ export default function ProductCreateFlow({
                       event.target.value = '';
                     }}
                   />
-                  <button type="button" className="product-create__open-file-picker" onClick={() => void openMediaPicker()}><FilePlus2 size={18}/><span>{files.length || selectedLibraryFiles.length ? 'Manage files' : 'Add files'}</span><small>{files.length + selectedLibraryFiles.length === 1 ? '1 file added' : `${files.length + selectedLibraryFiles.length} files added`}</small></button>
-                  {selectedLibraryFiles.length > 0 && <ul aria-label="Selected library files">{libraryFiles.filter((asset) => selectedLibraryFiles.includes(asset.id)).map((asset) => <li key={asset.id}><span><strong>{asset.name}</strong><small>{asset.contentType} · {(Number(asset.sizeBytes) / (1024 * 1024)).toFixed(2)} MB</small></span><button type="button" aria-label={`Remove ${asset.name}`} onClick={() => setSelectedLibraryFiles((current) => current.filter((id) => id !== asset.id))}><X size={15}/></button></li>)}</ul>}
+                  <button type="button" className="flex min-h-[58px] w-full items-center gap-[11px] rounded-[7px] text-left text-[#15563d] peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-[#38c985] peer-focus-visible:outline-offset-[3px]" onClick={() => void openMediaPicker()}><FilePlus2 size={18}/><span className="min-w-0 flex-1"><strong className="block text-sm font-semibold">{files.length || selectedLibraryFiles.length ? 'Manage files' : 'Add files'}</strong><small className="mt-1 block text-xs leading-[1.4] text-[#718078]">{files.length + selectedLibraryFiles.length === 1 ? '1 file added' : `${files.length + selectedLibraryFiles.length} files added`}</small></span></button>
+                  {selectedLibraryFiles.length > 0 && <ul className="mt-3 grid list-none gap-0 border-t border-[#e7ece8] p-0" aria-label="Selected library files">{libraryFiles.filter((asset) => selectedLibraryFiles.includes(asset.id)).map((asset) => <li className="flex min-w-0 items-center gap-[10px] border-b border-[#e7ece8] py-[10px]" key={asset.id}><span className="grid min-w-0 flex-1 gap-[3px]"><strong className="overflow-hidden text-ellipsis whitespace-nowrap text-[13px] font-semibold text-[#111827]">{asset.name}</strong><small className="text-[11px] text-[#7c8981]">{asset.contentType} · {(Number(asset.sizeBytes) / (1024 * 1024)).toFixed(2)} MB</small></span><button className="grid size-[34px] flex-none place-items-center rounded-lg border border-[#e2e9e4] bg-white text-[#758279]" type="button" aria-label={`Remove ${asset.name}`} onClick={() => setSelectedLibraryFiles((current) => current.filter((id) => id !== asset.id))}><X size={15}/></button></li>)}</ul>}
                   {fieldErrors.delivery && <p className="field-error" id="download-delivery-error" role="alert">{fieldErrors.delivery}</p>}
                   {files.length > 0 && (
-                    <ul>
+                    <ul className="mt-3 grid list-none gap-0 border-t border-[#e7ece8] p-0">
                       {files.map((file, index) => (
-                        <li key={`${file.name}-${file.size}-${index}`}>
-                          <span>
-                            <strong>{file.name}</strong>
-                            <small>
+                        <li className="flex min-w-0 items-center gap-[10px] border-b border-[#e7ece8] py-[10px]" key={`${file.name}-${file.size}-${index}`}>
+                          <span className="grid min-w-0 flex-1 gap-[3px]">
+                            <strong className="overflow-hidden text-ellipsis whitespace-nowrap text-[13px] font-semibold text-[#111827]">{file.name}</strong>
+                            <small className="text-[11px] text-[#7c8981]">
                               {(file.size / (1024 * 1024)).toFixed(file.size < 1024 * 1024 ? 2 : 1)}{' '}
                               MB
                             </small>
                           </span>
                           <button
+                            className="grid size-[34px] flex-none place-items-center rounded-lg border border-[#e2e9e4] bg-white text-[#758279]"
                             type="button"
                             aria-label={`Remove ${file.name}`}
                             onClick={() => {
@@ -1269,10 +1284,11 @@ export default function ProductCreateFlow({
                     </ul>
                   )}
                   {uploadProgress && (
-                    <div className="product-editor__upload-progress-card" role="status" aria-live="polite">
-                      <div className="product-editor__upload-progress-heading">
-                        <strong>Uploading 1 file…</strong>
+                    <div className="mt-[18px] rounded-[18px] border border-[#dce7e1] bg-white p-[18px_20px] shadow-[0_8px_24px_rgba(17,43,32,0.06)]" role="status" aria-live="polite">
+                      <div className="mb-4 flex items-center justify-between gap-4 text-lg leading-[1.2] text-[#111827]">
+                        <strong className="font-semibold">Uploading 1 file…</strong>
                         <button
+                          className="inline-flex size-8 items-center justify-center rounded-full text-[#7c8c84] hover:bg-[#f1f6f3] hover:text-[#15563d]"
                           type="button"
                           aria-label="Dismiss upload status"
                           onClick={() => setUploadProgress(null)}
@@ -1280,13 +1296,13 @@ export default function ProductCreateFlow({
                           <X size={18} />
                         </button>
                       </div>
-                      <div className="product-editor__upload-progress-file">
-                        <span className="product-editor__upload-progress-icon" aria-hidden="true"><FilePlus2 size={22} /></span>
-                        <span className="product-editor__upload-progress-copy">
-                          <strong>{uploadProgress.name}</strong>
-                          <small>Uploading · {uploadProgress.percent}%</small>
-                          <span className="product-editor__upload-progress-track" aria-hidden="true">
-                            <span style={{ width: `${uploadProgress.percent}%` }} />
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span className="inline-flex size-12 flex-none items-center justify-center rounded-xl border border-[#dce7e1] bg-[#f1f7f3] text-[#006047]" aria-hidden="true"><FilePlus2 size={22} /></span>
+                        <span className="flex min-w-0 flex-1 flex-col gap-1">
+                          <strong className="overflow-hidden text-ellipsis whitespace-nowrap text-sm font-semibold text-[#111827]">{uploadProgress.name}</strong>
+                          <small className="text-[13px] text-[#76857d]">Uploading · {uploadProgress.percent}%</small>
+                          <span className="mt-[6px] block h-[5px] w-full overflow-hidden rounded-full bg-[#e7efe9]" aria-hidden="true">
+                            <span className="block h-full rounded-[inherit] bg-[#006047] transition-[width] duration-200" style={{ width: `${uploadProgress.percent}%` }} />
                           </span>
                         </span>
                       </div>
@@ -1296,7 +1312,7 @@ export default function ProductCreateFlow({
               ) : (
                 <div className={`field ${fieldErrors.delivery ? 'has-error' : ''}`}>
                   <label htmlFor="download-external-url">Redirect URL</label>
-                  <input
+                  <Input
                     id="download-external-url"
                     type="url"
                     inputMode="url"
@@ -1315,7 +1331,7 @@ export default function ProductCreateFlow({
               {deliveryMode === 'uploaded_files' && (
                 <div className="product-create__confirmation">
                   <h3>Buyer confirmation message</h3>
-                  <p className="product-editor__intro">Buyers see this after payment is confirmed.</p>
+                  <p className="mt-0 mb-[25px] max-w-[680px] text-sm leading-[1.5] text-[#5f6f65]">Buyers see this after payment is confirmed.</p>
                   <label className="field" htmlFor="buyer-confirmation-message">
                     <span className="sr-only">Message to buyers after purchase</span>
                     <textarea
@@ -1335,9 +1351,9 @@ export default function ProductCreateFlow({
             </section>
           )}
           {type !== 'payment_link' && type !== 'course' && (
-            <div className={`product-create__attestation${fieldErrors.attestation ? ' has-error' : ''}`}>
-              <label htmlFor="offer-content-attestation">
-                <input
+            <div className={`product-create__attestation mt-5${fieldErrors.attestation ? ' has-error' : ''}`}>
+              <label className="flex cursor-pointer items-start gap-3 text-[13px] font-medium leading-[1.6] text-[#252a27] [&>input]:mt-[3px] [&>input]:size-[19px] [&>input]:flex-none [&>input]:accent-[#087653]" htmlFor="offer-content-attestation">
+                <Input
                   id="offer-content-attestation"
                   type="checkbox"
                   required
@@ -1349,7 +1365,7 @@ export default function ProductCreateFlow({
                     clearFieldError('attestation');
                   }}
                 />
-                <span>I confirm I own or have permission to sell this content, and it contains no illegal, adult, or prohibited material. See Onselli’s <a href="/legal/terms" target="_blank" rel="noreferrer">content rules</a>.</span>
+                <span className="min-w-0 flex-1">I confirm I own or have permission to sell this content, and it contains no illegal, adult, or prohibited material. See Onselli’s <a className="font-[650] text-[#075c41] underline underline-offset-[3px]" href="/legal/terms" target="_blank" rel="noreferrer">content rules</a>.</span>
               </label>
               {fieldErrors.attestation && <p className="field-error" id="offer-content-attestation-error">{fieldErrors.attestation}</p>}
             </div>
@@ -1417,7 +1433,7 @@ export default function ProductCreateFlow({
       />
       {previewOpen && (
         <div
-          className="product-create__preview-backdrop"
+          className={productPreviewStyles.backdrop}
           role="presentation"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) setPreviewOpen(false);
@@ -1425,19 +1441,19 @@ export default function ProductCreateFlow({
         >
           <section
             id="product-buyer-preview"
-            className="product-create__preview-modal"
+            className={productPreviewStyles.modal}
             role="dialog"
             aria-modal="true"
             aria-labelledby="product-preview-title"
           >
-            <header className="product-create__preview-modal-header">
+            <header className={productPreviewStyles.header}>
               <div>
                 <span>BUYER VIEW</span>
                 <h2 id="product-preview-title">Preview your {copy.noun}</h2>
               </div>
               <button
                 ref={previewCloseRef}
-                className="product-create__preview-close"
+                className={productPreviewStyles.close}
                 type="button"
                 aria-label="Close preview"
                 onClick={() => setPreviewOpen(false)}
@@ -1445,9 +1461,9 @@ export default function ProductCreateFlow({
                 <X size={19} />
               </button>
             </header>
-            <article className="product-create__preview-card">
+            <article className={productPreviewStyles.card}>
               <div
-                className={`product-editor__cover product-create__preview-cover product-create__preview-cover--${type}`}
+                className={`${productPreviewStyles.cover} ${productPreviewCoverTypeClass(type)}`}
               >
                 {coverPreviewUrl ? (
                   <img src={coverPreviewUrl} alt="" />
@@ -1455,7 +1471,7 @@ export default function ProductCreateFlow({
                   <strong>{title || `Your ${copy.noun}`}</strong>
                 )}
               </div>
-              <div className="product-editor__buyer-content">
+              <div className={productPreviewStyles.buyerContent}>
                 <small>{selected.label}</small>
                 <h3>{title || `Untitled ${copy.noun}`}</h3>
                 <p>{descriptionText || normalizeProductDescription(description) || 'Add a short description so buyers know what they will receive.'}</p>

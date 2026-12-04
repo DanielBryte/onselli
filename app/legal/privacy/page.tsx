@@ -8,18 +8,18 @@ export const metadata = {
 
 export default function PrivacyPage() {
   return (
-    <main className="legal-page legal-page--document">
-      <header className="legal-header"><div className="legal-header__inner">
-        <Link href="/" className="legal-brand" aria-label="Go to Onselli home"><Logo /></Link>
-        <Link href="/legal" className="legal-inline-link">Legal center</Link>
+    <main className="min-h-screen bg-[linear-gradient(180deg,#f7faf7_0%,#f1f6f2_100%)] pb-12 text-ink">
+      <header className="border-b border-border bg-white/90 backdrop-blur-xl"><div className="mx-auto flex max-w-[1100px] items-center justify-between gap-[18px] px-6 py-[18px]">
+        <Link href="/" className="inline-flex items-center" aria-label="Go to Onselli home"><Logo /></Link>
+        <Link href="/legal" className="text-[13px] font-bold text-ink hover:text-display">Legal center</Link>
       </div></header>
-      <section className="legal-document">
-        <div className="legal-document__intro">
-          <span className="section-overline legal-kicker">PRIVACY POLICY</span>
-          <h1>Privacy Policy</h1>
-          <p>Effective 2 November 2026 · Updated 2 November 2026</p>
+      <section className="mx-auto max-w-[900px] px-6 pt-[42px] pb-5">
+        <div className="border-b border-border pb-[18px]">
+          <span className="mb-[18px] inline-block text-[10px] font-extrabold tracking-[.17em] text-display-strong">PRIVACY POLICY</span>
+          <h1 className="my-[10px] text-[clamp(34px,3.7vw,54px)] leading-[1.04] tracking-[-.055em] text-ink">Privacy Policy</h1>
+          <p className="m-0 text-[15px] text-muted">Effective 2 November 2026 · Updated 2 November 2026</p>
         </div>
-        <div className="legal-document__content">
+        <div className="pt-[18px] [&_p]:text-base [&_p]:leading-[1.8] [&_p]:text-ink-secondary [&_li]:text-base [&_li]:leading-[1.8] [&_li]:text-ink-secondary [&_h2]:mt-7 [&_h2]:mb-3 [&_h2]:text-[22px] [&_h2]:leading-[1.2] [&_h2]:tracking-[-.04em] [&_h2]:text-ink [&_a]:text-display [&_a]:underline [&_a]:underline-offset-2">
           <p><strong>Before publication, complete:</strong> [LEGAL COMPANY NAME], [REGISTERED ADDRESS], and [PRIVACY/DPO CONTACT]. These details identify the data controller and are required for people to contact the responsible organization. This policy describes Onselli’s current product; update it whenever providers or data practices change.</p>
 
           <h2>1. Who is responsible for your data?</h2>
