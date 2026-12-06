@@ -11,8 +11,9 @@ function SocialIcon({ name }: { name: 'instagram' | 'x' | 'linkedin' | 'facebook
 }
 
 export default function PublicFooter() {
-  return <footer className="bg-white px-[30px] pb-[30px] max-[600px]:px-[14px] max-[600px]:pb-[14px] max-[390px]:px-[14px]" id="company">
-    <div className="mx-auto max-w-[1440px] rounded-[27px] bg-[#fafbf8] px-[5.2%] pb-7 pt-[63px] max-[600px]:rounded-[21px] max-[600px]:px-[25px] max-[600px]:pb-[22px] max-[600px]:pt-[42px] max-[390px]:px-[19px]">
+  return <footer className="bg-white pb-[30px] max-[600px]:pb-[14px]" id="company">
+    <div className="mx-auto max-w-[1440px] px-[42px] max-[960px]:px-6 max-[760px]:px-5 max-[390px]:px-[14px]">
+    <div className="w-full rounded-[27px] bg-[#fafbf8] px-[5.2%] pb-7 pt-[63px] max-[600px]:rounded-[21px] max-[600px]:px-[25px] max-[600px]:pb-[22px] max-[600px]:pt-[42px] max-[390px]:px-[19px]">
       <div className="grid min-h-[345px] grid-cols-[1.15fr_1fr_1.2fr_1fr] gap-[35px] max-[900px]:grid-cols-2 max-[900px]:gap-x-6 max-[900px]:gap-y-10 max-[600px]:min-h-0 max-[600px]:gap-x-5 max-[600px]:gap-y-[34px] max-[600px]:[&_div]:gap-3">
         <div className="flex flex-col items-start gap-[14px]"><h2 className="mb-1 text-sm font-bold tracking-[.04em] text-muted">Product</h2><Link className="text-[15px] leading-[1.45] text-ink hover:text-display" href="/#platform">The platform</Link><Link className="text-[15px] leading-[1.45] text-ink hover:text-display" href="/#how-it-works">How it works</Link><Link className="text-[15px] leading-[1.45] text-ink hover:text-display" href="/signup">Courses &amp; workshops</Link><Link className="text-[15px] leading-[1.45] text-ink hover:text-display" href="/signup">Digital products</Link><Link className="text-[15px] leading-[1.45] text-ink hover:text-display" href="/signup">Creator storefront</Link></div>
         <div className="flex flex-col items-start gap-[14px]"><h2 className="mb-1 text-sm font-bold tracking-[.04em] text-muted">For creators</h2><Link className="text-[15px] leading-[1.45] text-ink hover:text-display" href="/#for-creators">Who it’s for</Link><Link className="text-[15px] leading-[1.45] text-ink hover:text-display" href="/signup">Start selling</Link><Link className="text-[15px] leading-[1.45] text-ink hover:text-display" href="/challenge">Onselli challenge</Link><Link className="text-[15px] leading-[1.45] text-ink hover:text-display" href="/pricing">Pricing</Link></div>
@@ -33,6 +34,7 @@ export default function PublicFooter() {
           <small className="text-right text-xs text-muted max-[700px]:text-left max-[700px]:text-[11px]">© {new Date().getFullYear()} Acabeta Technologies Ltd. All Rights Reserved.</small>
         </div>
       </div>
+    </div>
     </div>
   </footer>;
 }
