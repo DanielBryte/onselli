@@ -1,4 +1,4 @@
-import { Check, Globe, Landmark, Link2, Sparkles, Wallet, Zap } from 'lucide-react';
+import { Check, Coins, Globe, Landmark, Link2, Sparkles, Wallet, Zap } from 'lucide-react';
 
 export default function HomeCapabilities() {
   return (
@@ -21,7 +21,7 @@ export default function HomeCapabilities() {
           </div>
 
           <p className="m-0 max-w-[420px] text-[15px] leading-[1.68] text-muted">
-            Everything behind the scenes—currency handling, delivery, and payouts—runs cleanly so you can focus on what you teach.
+            Onselli handles checkout, delivery, and payouts in the background so you can focus on creating.
           </p>
         </div>
 
@@ -76,16 +76,21 @@ export default function HomeCapabilities() {
                 {[
                   { label: 'Bank account', icon: Landmark },
                   { label: 'Mobile money', icon: Wallet },
-                ].map(({ label, icon: Icon }) => (
+                  { label: 'Cryptocurrency', badge: 'USDT · USDC', icon: Coins },
+                ].map(({ label, badge, icon: Icon }) => (
                   <div
                     key={label}
-                    className="flex items-center justify-between rounded-xl border border-[#e5e7eb] bg-white px-3 py-2 text-[11px] font-semibold text-ink"
+                    className="flex items-center justify-between rounded-xl border border-[#e5e7eb] bg-white px-3 py-1.5 text-[11px] font-semibold text-ink"
                   >
                     <span className="inline-flex items-center gap-2">
                       <Icon size={13} className="text-brand" />
                       {label}
                     </span>
-                    <span className="size-1.5 rounded-full bg-brand" />
+                    {badge ? (
+                      <span className="text-[9px] font-bold tracking-wide text-muted">{badge}</span>
+                    ) : (
+                      <span className="size-1.5 rounded-full bg-brand" />
+                    )}
                   </div>
                 ))}
               </div>
