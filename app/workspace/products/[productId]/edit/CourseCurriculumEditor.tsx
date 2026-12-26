@@ -803,7 +803,7 @@ export default function CourseCurriculumEditor({
       <header className="flex items-start justify-between gap-4 max-sm:gap-2">
         <div>
           <h2 id="course-curriculum-title" className="mt-1.5 mb-1 text-[21px] tracking-[-0.035em] text-[#111827] max-sm:text-lg">Build your modules and lessons</h2>
-          <p className="m-0 text-sm text-[#68786e] max-sm:text-xs">
+          <p className="m-0 text-sm text-[#6b7280] max-sm:text-xs">
             {sections.length} {sections.length === 1 ? 'module' : 'modules'} · {lessonCount}{' '}
             {lessonCount === 1 ? 'lesson' : 'lessons'}
           </p>
@@ -870,7 +870,7 @@ export default function CourseCurriculumEditor({
                       type="button"
                       aria-label="Move module up"
                       title="Move module up"
-                      className="grid size-[26px] cursor-pointer place-items-center rounded-md bg-transparent text-[#627268] hover:enabled:bg-[#f0f5f1] hover:enabled:text-display-strong disabled:cursor-default disabled:opacity-35"
+                      className="grid size-[26px] cursor-pointer place-items-center rounded-md bg-transparent text-[#4b5563] hover:enabled:bg-[#f0f5f1] hover:enabled:text-display-strong disabled:cursor-default disabled:opacity-35"
                       disabled={sectionIndex === 0}
                       onClick={() => moveSection(sectionIndex, -1)}
                     >
@@ -880,7 +880,7 @@ export default function CourseCurriculumEditor({
                       type="button"
                       aria-label="Move module down"
                       title="Move module down"
-                      className="grid size-[26px] cursor-pointer place-items-center rounded-md bg-transparent text-[#627268] hover:enabled:bg-[#f0f5f1] hover:enabled:text-display-strong disabled:cursor-default disabled:opacity-35"
+                      className="grid size-[26px] cursor-pointer place-items-center rounded-md bg-transparent text-[#4b5563] hover:enabled:bg-[#f0f5f1] hover:enabled:text-display-strong disabled:cursor-default disabled:opacity-35"
                       disabled={sectionIndex === sections.length - 1}
                       onClick={() => moveSection(sectionIndex, 1)}
                     >
@@ -890,14 +890,14 @@ export default function CourseCurriculumEditor({
                       type="button"
                       aria-label={isCollapsed ? 'Expand module' : 'Collapse module'}
                       title={isCollapsed ? 'Expand module' : 'Collapse module'}
-                      className="grid size-[26px] cursor-pointer place-items-center rounded-md bg-transparent text-[#627268] hover:enabled:bg-[#f0f5f1] hover:enabled:text-display-strong"
+                      className="grid size-[26px] cursor-pointer place-items-center rounded-md bg-transparent text-[#4b5563] hover:enabled:bg-[#f0f5f1] hover:enabled:text-display-strong"
                       onClick={() => toggleSectionCollapse(secKey)}
                     >
                       {isCollapsed ? <ChevronDown size={15} /> : <ChevronUp size={15} />}
                     </button>
                     <button
                       type="button"
-                      className="grid size-[26px] cursor-pointer place-items-center rounded-md bg-transparent text-[#627268] hover:bg-[#fff0ed] hover:text-[#9b3026]"
+                      className="grid size-[26px] cursor-pointer place-items-center rounded-md bg-transparent text-[#4b5563] hover:bg-[#fff0ed] hover:text-[#9b3026]"
                       aria-label={`Delete ${section.title}`}
                       title="Delete module"
                       onClick={() =>
@@ -1032,7 +1032,7 @@ export default function CourseCurriculumEditor({
                         );
                       })}
                       {section.lessons.length === 0 && (
-                        <p className="m-0 py-3 text-xs text-[#78857c]">
+                        <p className="m-0 py-3 text-xs text-[#6b7280]">
                           No lessons in this module yet. Add one below.
                         </p>
                       )}
@@ -1061,7 +1061,7 @@ export default function CourseCurriculumEditor({
                 {isCollapsed && (
                   <button
                     type="button"
-                        className="col-span-full flex cursor-pointer items-center justify-between gap-3 border-t border-[#edf1ee] pt-3 text-xs text-[#64756a]"
+                        className="col-span-full flex cursor-pointer items-center justify-between gap-3 border-t border-[#edf1ee] pt-3 text-xs text-[#4b5563]"
                     onClick={() => toggleSectionCollapse(secKey)}
                   >
                     <span>
@@ -1076,10 +1076,10 @@ export default function CourseCurriculumEditor({
           })}
 
           {!sections.length && (
-            <div className="col-span-full grid justify-items-center gap-[9px] rounded-[10px] border border-dashed border-[#cbdad0] px-[18px] py-7 text-center text-[#63756a]">
+            <div className="col-span-full grid justify-items-center gap-[9px] rounded-[10px] border border-dashed border-[#cbdad0] px-[18px] py-7 text-center text-[#4b5563]">
               <BookOpen size={28} className="text-display-strong" />
               <strong className="text-sm text-[#111827]">Start building your course structure</strong>
-              <p className="m-0 max-w-80 text-xs leading-[1.55] text-[#748178]">
+              <p className="m-0 max-w-80 text-xs leading-[1.55] text-[#6b7280]">
                 Add modules to divide your course into chapters or weeks, then add video lessons,
                 written guides.
               </p>
@@ -1096,7 +1096,7 @@ export default function CourseCurriculumEditor({
       </div>
 
       {/* Curriculum Save Status Footer */}
-      <footer className="flex items-center justify-between gap-3 border-t border-[#e9efeb] pt-[13px] text-xs text-[#69796e] max-[700px]:items-start max-[700px]:text-[11px]">
+      <footer className="flex items-center justify-between gap-3 border-t border-[#e9efeb] pt-[13px] text-xs text-[#4b5563] max-[700px]:items-start max-[700px]:text-[11px]">
         <div className="grid gap-[5px]">
           {saving || (dirty && !error) ? (
             <span className="inline-flex items-center gap-[5px]">
@@ -1365,7 +1365,7 @@ export default function CourseCurriculumEditor({
                   </div>
                 ) : (
                   <div className="course-external-video">
-                    <label className="grid gap-[6px] text-[13px] font-[620] text-[#111827] [&>input]:box-border [&>input]:min-h-[42px] [&>input]:w-full [&>input]:rounded-lg [&>input]:border [&>input]:border-[#dfe7e1] [&>input]:bg-[var(--ui-color-surface)] [&>input]:px-[11px] [&>input]:py-[9px] [&>input]:text-sm [&>input]:font-normal [&>input]:text-[#111827] [&>input]:focus:border-[#77a58c] [&>input]:focus:outline-[3px_solid_var(--ui-color-brand-tint)] [&_small]:text-[11px] [&_small]:font-normal [&_small]:leading-[1.5] [&_small]:text-[#78857c]">
+                    <label className="grid gap-[6px] text-[13px] font-[620] text-[#111827] [&>input]:box-border [&>input]:min-h-[42px] [&>input]:w-full [&>input]:rounded-lg [&>input]:border [&>input]:border-[#dfe7e1] [&>input]:bg-[var(--ui-color-surface)] [&>input]:px-[11px] [&>input]:py-[9px] [&>input]:text-sm [&>input]:font-normal [&>input]:text-[#111827] [&>input]:focus:border-[#77a58c] [&>input]:focus:outline-[3px_solid_var(--ui-color-brand-tint)] [&_small]:text-[11px] [&_small]:font-normal [&_small]:leading-[1.5] [&_small]:text-[#6b7280]">
                       Video link (YouTube or Vimeo)
                       <Input
                         type="url"
@@ -1397,7 +1397,7 @@ export default function CourseCurriculumEditor({
             {activeLesson.lesson.type === 'quiz' && (
               <div className="grid gap-[14px]">
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <label className="grid gap-[6px] text-[13px] font-[620] text-[#111827] [&>input]:box-border [&>input]:min-h-[42px] [&>input]:w-full [&>input]:rounded-lg [&>input]:border [&>input]:border-[#dfe7e1] [&>input]:bg-[var(--ui-color-surface)] [&>input]:px-[11px] [&>input]:py-[9px] [&>input]:text-sm [&>input]:font-normal [&>input]:text-[#111827] [&>input]:focus:border-[#77a58c] [&>input]:focus:outline-[3px_solid_var(--ui-color-brand-tint)] [&_small]:text-[11px] [&_small]:font-normal [&_small]:leading-[1.5] [&_small]:text-[#78857c]">
+                  <label className="grid gap-[6px] text-[13px] font-[620] text-[#111827] [&>input]:box-border [&>input]:min-h-[42px] [&>input]:w-full [&>input]:rounded-lg [&>input]:border [&>input]:border-[#dfe7e1] [&>input]:bg-[var(--ui-color-surface)] [&>input]:px-[11px] [&>input]:py-[9px] [&>input]:text-sm [&>input]:font-normal [&>input]:text-[#111827] [&>input]:focus:border-[#77a58c] [&>input]:focus:outline-[3px_solid_var(--ui-color-brand-tint)] [&_small]:text-[11px] [&_small]:font-normal [&_small]:leading-[1.5] [&_small]:text-[#6b7280]">
                     Passing score (%)
                     <Input
                       type="number"
@@ -1415,7 +1415,7 @@ export default function CourseCurriculumEditor({
                     />
                   </label>
 
-                  <label className="grid gap-[6px] text-[13px] font-[620] text-[#111827] [&>input]:box-border [&>input]:min-h-[42px] [&>input]:w-full [&>input]:rounded-lg [&>input]:border [&>input]:border-[#dfe7e1] [&>input]:bg-[var(--ui-color-surface)] [&>input]:px-[11px] [&>input]:py-[9px] [&>input]:text-sm [&>input]:font-normal [&>input]:text-[#111827] [&>input]:focus:border-[#77a58c] [&>input]:focus:outline-[3px_solid_var(--ui-color-brand-tint)] [&_small]:text-[11px] [&_small]:font-normal [&_small]:leading-[1.5] [&_small]:text-[#78857c] [.product-create--single-page_&_.workspace-select__trigger]:min-h-[48px] [.product-create--single-page_&_.workspace-select__trigger]:rounded-[11px] [.product-create--single-page_&_.workspace-select__trigger]:px-[13px] [.product-create--single-page_&_.workspace-select__trigger]:py-[10px] [.product-create--single-page_&_.workspace-select__trigger]:text-[15px] [.product-create--single-page_&_.workspace-select__trigger]:font-medium">
+                  <label className="grid gap-[6px] text-[13px] font-[620] text-[#111827] [&>input]:box-border [&>input]:min-h-[42px] [&>input]:w-full [&>input]:rounded-lg [&>input]:border [&>input]:border-[#dfe7e1] [&>input]:bg-[var(--ui-color-surface)] [&>input]:px-[11px] [&>input]:py-[9px] [&>input]:text-sm [&>input]:font-normal [&>input]:text-[#111827] [&>input]:focus:border-[#77a58c] [&>input]:focus:outline-[3px_solid_var(--ui-color-brand-tint)] [&_small]:text-[11px] [&_small]:font-normal [&_small]:leading-[1.5] [&_small]:text-[#6b7280] [.product-create--single-page_&_.workspace-select__trigger]:min-h-[48px] [.product-create--single-page_&_.workspace-select__trigger]:rounded-[11px] [.product-create--single-page_&_.workspace-select__trigger]:px-[13px] [.product-create--single-page_&_.workspace-select__trigger]:py-[10px] [.product-create--single-page_&_.workspace-select__trigger]:text-[15px] [.product-create--single-page_&_.workspace-select__trigger]:font-medium">
                     Allowed attempts
                     <WorkspaceSelect
                       value={activeLesson.lesson.quiz?.maxAttempts ?? 'unlimited'}
@@ -1469,7 +1469,7 @@ export default function CourseCurriculumEditor({
                           {activeLesson.lesson.quiz!.questions.length > 1 && (
                             <button
                               type="button"
-                              className="inline-flex min-h-8 items-center justify-center gap-1.5 rounded-lg border border-[#dce5dd] bg-white px-[10px] text-[11px] font-semibold text-[#526459] transition-colors hover:border-[#c5d5c9] hover:bg-[#f7f9f7] hover:text-[#26392e] focus-visible:outline-2 focus-visible:outline-[#47866c] focus-visible:outline-offset-2"
+                              className="inline-flex min-h-8 items-center justify-center gap-1.5 rounded-lg border border-[#dce5dd] bg-white px-[10px] text-[11px] font-semibold text-[#374151] transition-colors hover:border-[#c5d5c9] hover:bg-[#f7f9f7] hover:text-[#26392e] focus-visible:outline-2 focus-visible:outline-[#47866c] focus-visible:outline-offset-2"
                               onClick={() =>
                                 updateActiveLesson({
                                   quiz: {
@@ -1486,7 +1486,7 @@ export default function CourseCurriculumEditor({
                           )}
                         </div>
 
-                        <label className="grid gap-[6px] text-[13px] font-[620] text-[#111827] [&>input]:box-border [&>input]:min-h-[42px] [&>input]:w-full [&>input]:rounded-lg [&>input]:border [&>input]:border-[#dfe7e1] [&>input]:bg-[var(--ui-color-surface)] [&>input]:px-[11px] [&>input]:py-[9px] [&>input]:text-sm [&>input]:font-normal [&>input]:text-[#111827] [&>input]:focus:border-[#77a58c] [&>input]:focus:outline-[3px_solid_var(--ui-color-brand-tint)] [&_small]:text-[11px] [&_small]:font-normal [&_small]:leading-[1.5] [&_small]:text-[#78857c]">
+                        <label className="grid gap-[6px] text-[13px] font-[620] text-[#111827] [&>input]:box-border [&>input]:min-h-[42px] [&>input]:w-full [&>input]:rounded-lg [&>input]:border [&>input]:border-[#dfe7e1] [&>input]:bg-[var(--ui-color-surface)] [&>input]:px-[11px] [&>input]:py-[9px] [&>input]:text-sm [&>input]:font-normal [&>input]:text-[#111827] [&>input]:focus:border-[#77a58c] [&>input]:focus:outline-[3px_solid_var(--ui-color-brand-tint)] [&_small]:text-[11px] [&_small]:font-normal [&_small]:leading-[1.5] [&_small]:text-[#6b7280]">
                           Question prompt
                           <Input
                             value={question.prompt}
@@ -1509,7 +1509,7 @@ export default function CourseCurriculumEditor({
                         </label>
 
                         <div className="grid gap-2.5">
-                          <span className="text-[11px] leading-[1.45] text-[#718077]">
+                          <span className="text-[11px] leading-[1.45] text-[#6b7280]">
                             Mark the radio button next to the correct answer:
                           </span>
                           {question.options.map((option, optionIndex) => (
@@ -1518,7 +1518,7 @@ export default function CourseCurriculumEditor({
                               key={option.id}
                             >
                               <label
-                                className="flex min-h-[39px] items-center gap-[6px] text-[12px] text-[#526459]"
+                                className="flex min-h-[39px] items-center gap-[6px] text-[12px] text-[#374151]"
                                 title="Mark as correct answer"
                               >
                                 <Input
@@ -1543,7 +1543,7 @@ export default function CourseCurriculumEditor({
                                 <span>Correct</span>
                               </label>
                               <Input
-                                className="box-border min-h-[39px] w-full min-w-0 rounded-lg border border-[#dfe7e1] bg-white px-[11px] py-[9px] text-sm text-[#111827] outline-none placeholder:text-[#87938b] focus:border-[#77a58c] focus:outline-[3px_solid_var(--ui-color-brand-tint)] max-[560px]:col-span-full max-[560px]:row-start-2"
+                                className="box-border min-h-[39px] w-full min-w-0 rounded-lg border border-[#dfe7e1] bg-white px-[11px] py-[9px] text-sm text-[#111827] outline-none placeholder:text-[#6b7280] focus:border-[#77a58c] focus:outline-[3px_solid_var(--ui-color-brand-tint)] max-[560px]:col-span-full max-[560px]:row-start-2"
                                 value={option.text}
                                 maxLength={160}
                                 placeholder={`Option ${optionIndex + 1}`}
@@ -1605,7 +1605,7 @@ export default function CourseCurriculumEditor({
 
                         <button
                           type="button"
-                          className="inline-flex min-h-8 items-center justify-center gap-1.5 rounded-lg border border-[#dce5dd] bg-white px-[10px] text-[11px] font-semibold text-[#526459] transition-colors hover:border-[#c5d5c9] hover:bg-[#f7f9f7] hover:text-[#26392e] focus-visible:outline-2 focus-visible:outline-[#47866c] focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-45"
+                          className="inline-flex min-h-8 items-center justify-center gap-1.5 rounded-lg border border-[#dce5dd] bg-white px-[10px] text-[11px] font-semibold text-[#374151] transition-colors hover:border-[#c5d5c9] hover:bg-[#f7f9f7] hover:text-[#26392e] focus-visible:outline-2 focus-visible:outline-[#47866c] focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-45"
                           disabled={question.options.length >= 6}
                           onClick={() =>
                             updateActiveLesson({
@@ -1765,7 +1765,7 @@ export default function CourseCurriculumEditor({
                       <FileText size={15} />
                       {resource.name}
                     </span>
-                    <small className="whitespace-nowrap text-[11px] text-[#758178]">
+                    <small className="whitespace-nowrap text-[11px] text-[#6b7280]">
                       {resource.status === 'ready'
                         ? `${(Number(resource.sizeBytes) / 1024 / 1024).toFixed(1)} MB`
                         : 'Incomplete'}

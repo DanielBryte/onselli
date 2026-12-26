@@ -418,12 +418,12 @@ export default async function PublicProductPage({
                 <li>
                   <BookOpen size={14} /> Self-paced lifetime learning
                 </li>
-                <li>
-                  <Download size={14} /> Downloadable worksheets &amp; resources
+                <li className="flex items-center gap-2 text-xs text-muted">
+                  <Download size={14} className="shrink-0 text-display" /> Downloadable worksheets &amp; resources
                 </li>
                 {row.product.refundWindowDays > 0 && (
-                  <li>
-                    <ShieldCheck size={14} />
+                  <li className="flex items-center gap-2 text-xs text-muted">
+                    <ShieldCheck size={14} className="shrink-0 text-display" />
                     {row.product.refundWindowDays}-day money-back guarantee
                   </li>
                 )}
@@ -431,8 +431,8 @@ export default async function PublicProductPage({
             )}
             {row.product.type !== 'course' && row.product.refundWindowDays > 0 && (
               <ul className="mt-[18px] grid list-none gap-[9px] border-t border-[#f0f4f1] p-0 pt-4">
-                <li>
-                  <ShieldCheck size={14} />
+                <li className="flex items-center gap-2 text-xs text-muted">
+                  <ShieldCheck size={14} className="shrink-0 text-display" />
                   {row.product.refundWindowDays}-day money-back guarantee
                 </li>
               </ul>
@@ -464,12 +464,14 @@ export default async function PublicProductPage({
 
               return (
                 <article className="overflow-hidden rounded-[11px] border border-[#e1e9e3] bg-white" key={section.id}>
-                  <div>
-                    <span>
-                      MODULE {sectionIndex + 1}
-                    </span>
-                    <h3 className="m-0 border-b border-border bg-canvas px-[14px] py-3 text-[13px] font-semibold text-ink">{section.title}</h3>
-                    <small className="px-[14px] py-[11px] text-[10px]">
+                  <div className="flex items-center justify-between gap-3 border-b border-border bg-canvas px-[14px] py-3">
+                    <div className="grid min-w-0 gap-0.5">
+                      <span className="text-[10px] font-extrabold uppercase tracking-[.12em] text-display">
+                        MODULE {sectionIndex + 1}
+                      </span>
+                      <h3 className="m-0 text-[13px] font-semibold text-ink">{section.title}</h3>
+                    </div>
+                    <small className="shrink-0 text-[11px] font-medium text-muted">
                       {items.length} {items.length === 1 ? 'lesson' : 'lessons'}
                     </small>
                   </div>

@@ -77,7 +77,27 @@ export async function POST(request: Request, { params }: { params: Promise<{ cre
     await triggerWorkflow('/api/workflows/form-notification', { formId: record.form.id, creatorId: record.creator.id, submissionId: result.submissionId }, {
       workflowRunId: `form-submission-${result.submissionId}`,
     }).catch((error: unknown) => console.error('Form notification queue failed', { formId: record.form.id, message: error instanceof Error ? error.message : 'unknown' }));
-    return NextResponse.json({ ok: true, message: (record.form.settings as { successMessage?: string } | null)?.successMessage ?? 'Thanks for reaching out.' }, { status: 201 });
+    const formSettings = (record.form.settings ?? {}) as {
+      postSubmitAction?: 'message' | 'redirect' | 'lead_magnet' | 'whatsapp';
+      successMessage?: string;
+      redirectUrl?: string;
+      leadMagnetTitle?: string;
+      leadMagnetUrl?: string;
+      whatsappNumber?: string;
+      whatsappMessage?: string;
+    };
+    const action = formSettings.postSubmitAction ?? (formSettings.redirectUrl ? 'redirect' : 'message');
+    const waDigits = (formSettings.whatsappNumber ?? '').replace(/\D/g, '');
+    const waTemplate = (formSettings.whatsappMessage || `Hi, I'm ${name || 'a new lead'} from ${record.form.title}.`).replace(/\{name\}/gi, name || 'there').replace(/\{form\}/gi, record.form.title);
+    const postSubmit = {
+      action,
+      message: formSettings.successMessage ?? 'Thanks for reaching out.',
+      redirectUrl: action === 'redirect' && formSettings.redirectUrl ? formSettings.redirectUrl : undefined,
+      leadMagnetTitle: action === 'lead_magnet' ? (formSettings.leadMagnetTitle || 'Your download is ready') : undefined,
+      leadMagnetUrl: action === 'lead_magnet' && formSettings.leadMagnetUrl ? formSettings.leadMagnetUrl : undefined,
+      whatsappUrl: action === 'whatsapp' && waDigits ? `https://wa.me/${waDigits}?text=${encodeURIComponent(waTemplate)}` : undefined,
+    };
+    return NextResponse.json({ ok: true, message: postSubmit.message, postSubmit }, { status: 201 });
   } catch (error) {
     console.error('Public form submission failed', error);
     return NextResponse.json({ error: 'Your response could not be submitted. Please try again.' }, { status: 503 });

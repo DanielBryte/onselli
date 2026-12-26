@@ -446,7 +446,7 @@ export default function EditProductForm({ productId }: { productId: string }) {
 
   if (!product) {
     return (
-      <div className="rounded-xl border border-[#e2e9e4] bg-[var(--ui-color-surface)] p-[30px] text-[13px] text-[#617168]" role="alert">
+      <div className="rounded-xl border border-[#e2e9e4] bg-[var(--ui-color-surface)] p-[30px] text-[13px] text-[#4b5563]" role="alert">
         {error || 'Product could not be found.'}
         <Link className="mt-2.5 block text-[var(--ui-color-display-strong)]" href="/workspace/products">Back to products</Link>
       </div>
@@ -534,7 +534,7 @@ export default function EditProductForm({ productId }: { productId: string }) {
             <button
               type="button"
               key={label}
-              className={`inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border px-4 py-[7px] text-[13px] leading-none font-semibold text-[#64746a] transition-all duration-150 enabled:hover:bg-[#f7faf8] enabled:hover:text-[#111827] disabled:cursor-not-allowed disabled:opacity-45 max-sm:px-2.5 max-sm:py-1.5 max-sm:text-xs ${courseStep === index ? 'border-[#b8ded0] bg-brand-tint font-bold text-display-strong' : 'text-[#111827]'}`}
+              className={`inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border px-4 py-[7px] text-[13px] leading-none font-semibold text-[#4b5563] transition-all duration-150 enabled:hover:bg-[#f7faf8] enabled:hover:text-[#111827] disabled:cursor-not-allowed disabled:opacity-45 max-sm:px-2.5 max-sm:py-1.5 max-sm:text-xs ${courseStep === index ? 'border-[#b8ded0] bg-brand-tint font-bold text-display-strong' : 'text-[#111827]'}`}
               onClick={() => setCourseStep(index as 0 | 1 | 2)}
               aria-current={courseStep === index ? 'step' : undefined}
             >
@@ -567,7 +567,7 @@ export default function EditProductForm({ productId }: { productId: string }) {
             {isCourse && (
               <div className="mb-6">
                 <h2 className="m-0 mb-1.5 text-[22px] leading-[1.25] font-bold tracking-[-0.03em] text-[#111827]">Course basics & details</h2>
-                <p className="m-0 text-[13.5px] leading-[1.55] text-[#66766c]">Edit course title, overview description, cover image, and your storefront link.</p>
+                <p className="m-0 text-[13.5px] leading-[1.55] text-[#4b5563]">Edit course title, overview description, cover image, and your storefront link.</p>
               </div>
             )}
             <div className={`${productEditFieldClass} ${fieldErrors.title ? 'has-error' : ''}`}>
@@ -617,7 +617,7 @@ export default function EditProductForm({ productId }: { productId: string }) {
 
             <div className={`${productEditFieldClass} ${coverError ? 'has-error' : ''}`}>
               <label>
-                Cover image <span className="text-[8px] font-medium text-[#9ba49c]">Optional</span>
+                Cover image <span className="text-[8px] font-medium text-[#9ca3af]">Optional</span>
               </label>
               <div className="mt-0.5 flex items-center gap-6 max-[700px]:items-start max-[700px]:gap-[14px] max-[520px]:gap-[13px]">
                 <button
@@ -642,8 +642,8 @@ export default function EditProductForm({ productId }: { productId: string }) {
                   <strong className="[overflow-wrap:anywhere] text-base font-semibold leading-[1.4] text-[#111827] max-[700px]:text-[13px] max-[520px]:text-xs">
                     {coverFile?.name || (coverPreviewUrl ? 'Cover image added' : 'Add a cover buyers will recognize')}
                   </strong>
-                  <span className="text-[15px] leading-[1.55] text-[#596b60] max-[700px]:text-[13px] max-[520px]:text-xs">Use a square image for the best fit. Recommended size: 1080 × 1080 px.</span>
-                  <small className="text-[13px] leading-[1.5] text-[#87938b] max-[520px]:text-[11px]">JPG, PNG, WebP or GIF · up to 8 MB</small>
+                  <span className="text-[15px] leading-[1.55] text-[#4b5563] max-[700px]:text-[13px] max-[520px]:text-xs">Use a square image for the best fit. Recommended size: 1080 × 1080 px.</span>
+                  <small className="text-[13px] leading-[1.5] text-[#6b7280] max-[520px]:text-[11px]">JPG, PNG, WebP or GIF · up to 8 MB</small>
                   {coverPreviewUrl && (
                     <button
                       type="button"
@@ -659,7 +659,7 @@ export default function EditProductForm({ productId }: { productId: string }) {
                   )}
                 </div>
               </div>
-              <small className="text-[13px] leading-[1.5] text-[#87938b] max-[520px]:text-[11px]">
+              <small className="text-[13px] leading-[1.5] text-[#6b7280] max-[520px]:text-[11px]">
                 {coverFile
                   ? 'This image will be uploaded when you save.'
                   : 'No image? We’ll create a clean cover using your title.'}
@@ -688,7 +688,7 @@ export default function EditProductForm({ productId }: { productId: string }) {
             >
               <div className="mb-6">
                 <h2 className="m-0 mb-1.5 text-[22px] leading-[1.25] font-bold tracking-[-0.03em] text-[#111827]">Course curriculum & syllabus</h2>
-                <p className="m-0 text-[13.5px] leading-[1.55] text-[#66766c]">
+                <p className="m-0 text-[13.5px] leading-[1.55] text-[#4b5563]">
                   Organize your course into modules with video lessons and written guides.
                 </p>
               </div>
@@ -709,11 +709,11 @@ export default function EditProductForm({ productId }: { productId: string }) {
             {isCourse && (
               <div className="mb-6">
                 <h2 className="m-0 mb-1.5 text-[22px] leading-[1.25] font-bold tracking-[-0.03em] text-[#111827]">Pricing & access settings</h2>
-                <p className="m-0 text-[13.5px] leading-[1.55] text-[#66766c]">Set what learners pay to enroll, sales caps, and confirmation message.</p>
+                <p className="m-0 text-[13.5px] leading-[1.55] text-[#4b5563]">Set what learners pay to enroll, sales caps, and confirmation message.</p>
               </div>
             )}
             {!isCourse && <h2>{typeCopy.priceHeading}</h2>}
-            <p className="m-0 max-w-[680px] text-sm leading-[1.5] text-[#5f6f65]">
+            <p className="m-0 max-w-[680px] text-sm leading-[1.5] text-[#4b5563]">
               {typeCopy.priceHint} Prices are set in NGN or USD.
             </p>
 
@@ -760,7 +760,7 @@ export default function EditProductForm({ productId }: { productId: string }) {
                 {priceField} ({currency})
               </label>
               <div className="mt-0 flex min-h-16 items-center rounded-[17px] border-2 border-transparent bg-[#f0f0f1] transition-[border-color,background-color] duration-150 focus-within:border-[#087653] focus-within:bg-white [.field.has-error_&]:border-[#c93d35] max-[700px]:min-h-14">
-                <span className="shrink-0 pl-5 text-sm text-[#65756b]">{currency === 'NGN' ? '₦' : '$'}</span>
+                <span className="shrink-0 pl-5 text-sm text-[#4b5563]">{currency === 'NGN' ? '₦' : '$'}</span>
                 <Input
                   id="edit-price"
                   className="min-h-[58px] min-w-0 flex-1 m-0 !border-0 !rounded-none !bg-transparent px-4 py-0 text-lg !shadow-none !outline-none max-[700px]:min-h-[50px]"
@@ -774,7 +774,7 @@ export default function EditProductForm({ productId }: { productId: string }) {
                   inputMode="decimal"
                   required
                 />
-                <small className="shrink-0 pr-3 text-[8px] text-[#9aa39b]">{currency}</small>
+                <small className="shrink-0 pr-3 text-[8px] text-[#9ca3af]">{currency}</small>
               </div>
               <small>Use 0 for a free product. Paid NGN products start at ₦100.</small>
               {fieldErrors.price && (
@@ -786,7 +786,7 @@ export default function EditProductForm({ productId }: { productId: string }) {
 
             <div className={productEditFieldClass}>
               <label htmlFor="edit-sales-cap">
-                Sales limit <span className="text-[8px] font-medium text-[#9ba49c]">Optional</span>
+                Sales limit <span className="text-[8px] font-medium text-[#9ca3af]">Optional</span>
               </label>
               <Input
                 id="edit-sales-cap"
@@ -852,7 +852,7 @@ export default function EditProductForm({ productId }: { productId: string }) {
           {isBundle && (
             <section className="product-create__section">
               <h2>Choose what buyers get</h2>
-              <p className="m-0 max-w-[680px] text-sm leading-[1.5] text-[#5f6f65]">
+              <p className="m-0 max-w-[680px] text-sm leading-[1.5] text-[#4b5563]">
                 Choose 2–20 of your published courses or downloads. Buyers receive every selected
                 product.
               </p>
@@ -863,7 +863,7 @@ export default function EditProductForm({ productId }: { productId: string }) {
           {product.type === 'download' && (
             <section id="edit-delivery" className="product-create__section product-edit__files">
               <h2>Delivery</h2>
-              <p className="m-0 max-w-[680px] text-sm leading-[1.5] text-[#5f6f65]">
+              <p className="m-0 max-w-[680px] text-sm leading-[1.5] text-[#4b5563]">
                 Choose what buyers receive. Your choice and any link are saved with the product when
                 you save or publish.
               </p>
@@ -881,7 +881,7 @@ export default function EditProductForm({ productId }: { productId: string }) {
               {delivery.mode === 'uploaded_files' && (
                 <div className="product-create__confirmation product-create__confirmation-wrap">
                   <h3>Buyer confirmation message</h3>
-                  <p className="m-0 max-w-[680px] text-sm leading-[1.5] text-[#5f6f65]">
+                  <p className="m-0 max-w-[680px] text-sm leading-[1.5] text-[#4b5563]">
                     Required for file delivery. Buyers see this after payment is confirmed.
                   </p>
                   <label className={`${productEditFieldClass} m-0`} htmlFor="edit-buyer-confirmation">

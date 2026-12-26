@@ -7,7 +7,7 @@ const faqs = [
   {
     question: 'What can I sell on Onselli?',
     answer:
-      'You can sell digital downloads (PDFs, templates, audio, video, and zip packs), self-paced online courses, product bundles, and direct payment links—all managed from one workspace and storefront.',
+      'You can sell digital downloads (PDFs, templates, audio, video, and zip packs), self-paced online courses, product bundles, and direct payment links from one workspace and storefront.',
   },
   {
     question: 'How do I get started and start earning?',
@@ -27,7 +27,7 @@ const faqs = [
   {
     question: 'What currencies can my buyers pay in?',
     answer:
-      'Onselli supports multi-currency pricing and checkout—including NGN, USD, GBP, EUR, CAD, and local African currencies—so buyers can pay easily wherever they are.',
+      'Onselli supports multi-currency pricing and checkout, including NGN, USD, GBP, EUR, CAD, and local African currencies, so buyers can pay easily wherever they are.',
   },
   {
     question: 'Can I collect leads and send emails from Onselli?',

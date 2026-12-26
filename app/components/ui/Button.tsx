@@ -51,7 +51,7 @@ export default function Button({
       ) : (
         icon && <span aria-hidden="true">{icon}</span>
       )}
-      {children && <span>{children}</span>}
+      {children && <span className="inline-flex items-center gap-space-2">{children}</span>}
       {!loading && trailingIcon && <span aria-hidden="true">{trailingIcon}</span>}
     </button>
   );

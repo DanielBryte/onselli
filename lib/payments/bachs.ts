@@ -137,6 +137,7 @@ export async function bachsRequest<T>(path: string, init?: RequestInit): Promise
   try {
     response = await fetch(`${baseUrl}${path}`, {
       ...init,
+      signal: init?.signal ?? AbortSignal.timeout(10_000),
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', ...init?.headers },
       cache: 'no-store',
     });

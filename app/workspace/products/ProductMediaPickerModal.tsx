@@ -264,11 +264,11 @@ export default function ProductMediaPickerModal({
         <header className="flex items-start justify-between gap-4 border-b border-[#edf0ed] px-6 pt-[22px] pb-4 max-sm:px-4">
           <div>
             <h2 id="product-media-picker-title" className="m-0 text-[18px] font-bold tracking-[-0.02em] text-[#111827]">{title}</h2>
-            <p id="product-media-picker-desc" className="mt-1 mb-0 text-[13px] leading-[1.45] text-[#64736a]">{subtitle}</p>
+            <p id="product-media-picker-desc" className="mt-1 mb-0 text-[13px] leading-[1.45] text-[#4b5563]">{subtitle}</p>
           </div>
           <button
             type="button"
-            className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-lg border border-[#e1e7e2] bg-[#fbfcfb] p-0 text-[#55645c] transition-all duration-150 hover:border-[#c4d3c8] hover:bg-[#f1f5f2] hover:text-display-strong"
+            className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-lg border border-[#e1e7e2] bg-[#fbfcfb] p-0 text-[#4b5563] transition-all duration-150 hover:border-[#c4d3c8] hover:bg-[#f1f5f2] hover:text-display-strong"
             aria-label="Close"
             onClick={() => onOpenChange(false)}
           >
@@ -306,7 +306,7 @@ export default function ProductMediaPickerModal({
           </div>
           <div>
             <strong className="block text-[13px] font-semibold text-[#111827]">Upload from computer</strong>
-            <small className="mt-0.5 block text-[11px] text-[#69786f]">
+            <small className="mt-0.5 block text-[11px] text-[#4b5563]">
               {singleMode
                 ? `Choose an image from this device · up to ${Math.round(maxFileBytes / 1024 / 1024)} MB`
                 : `Choose files from this device · up to ${Math.round(maxFileBytes / 1024 / 1024)} MB each`}
@@ -320,7 +320,7 @@ export default function ProductMediaPickerModal({
             <FolderOpen size={17} />
             <span>Media Library</span>
           </div>
-          <span className="text-[11px] text-[#79877f] max-sm:hidden">
+          <span className="text-[11px] text-[#6b7280] max-sm:hidden">
             {singleMode
               ? 'Pick an existing image — no duplicate upload'
               : 'Select existing uploads without creating another copy'}
@@ -330,7 +330,7 @@ export default function ProductMediaPickerModal({
         {/* Search & Filter Controls */}
         <div className="flex items-center gap-2.5 px-6 pb-3 max-sm:flex-col max-sm:items-stretch max-sm:px-4">
           <div className="relative flex min-w-0 flex-1 items-center">
-            <Search size={16} className="pointer-events-none absolute left-3 text-[#7d8c83]" aria-hidden="true" />
+            <Search size={16} className="pointer-events-none absolute left-3 text-[#6b7280]" aria-hidden="true" />
             <Input
               type="text"
               value={search}
@@ -342,7 +342,7 @@ export default function ProductMediaPickerModal({
             {search && (
               <button
                 type="button"
-                className="absolute right-2.5 grid size-5 cursor-pointer place-items-center rounded-full bg-[#eef2ef] text-[#5d6d63]"
+                className="absolute right-2.5 grid size-5 cursor-pointer place-items-center rounded-full bg-[#eef2ef] text-[#4b5563]"
                 onClick={() => setSearch('')}
                 aria-label="Clear search"
               >
@@ -439,7 +439,7 @@ export default function ProductMediaPickerModal({
                   )}
 
                   {/* Thumbnail / Type Icon */}
-                  <div className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-lg bg-[#eef3ef] text-[#55665c]">
+                  <div className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-lg bg-[#eef3ef] text-[#4b5563]">
                     {asset.previewUrl ? (
                       <img src={asset.previewUrl} alt="" loading="lazy" className="size-full object-cover" />
                     ) : (
@@ -450,14 +450,14 @@ export default function ProductMediaPickerModal({
                   {/* Metadata */}
                   <div className="min-w-0 flex-1">
                     <strong title={asset.name} className="block overflow-hidden text-ellipsis whitespace-nowrap text-[13px] font-semibold text-[#111827]">{asset.name}</strong>
-                    <small className="mt-0.5 block text-[11px] text-[#728177]">
+                    <small className="mt-0.5 block text-[11px] text-[#6b7280]">
                       {asset.contentType} · {formatFileSize(asset.sizeBytes)}
                     </small>
                   </div>
 
                   {/* Status Badge */}
                   {isAlreadyAdded && (
-                    <span className="rounded-md bg-[#e5ebe6] px-2 py-[3px] text-[10px] font-bold tracking-[0.04em] text-[#56645c] uppercase">Added</span>
+                    <span className="rounded-md bg-[#e5ebe6] px-2 py-[3px] text-[10px] font-bold tracking-[0.04em] text-[#4b5563] uppercase">Added</span>
                   )}
                   {isSelected && !isAlreadyAdded && !singleMode && (
                     <span className="rounded-md bg-[#d8f1e2] px-2 py-[3px] text-[10px] font-bold tracking-[0.04em] text-display-strong uppercase">Selected</span>
@@ -469,7 +469,7 @@ export default function ProductMediaPickerModal({
               );
             })
           ) : (
-            <div className="px-4 py-9 text-center text-[13px] text-[#74837a]">
+            <div className="px-4 py-9 text-center text-[13px] text-[#6b7280]">
               {assets.length === 0 ? (
                 <p>No files in your Media Library yet. Upload files above to get started.</p>
               ) : (
@@ -481,7 +481,7 @@ export default function ProductMediaPickerModal({
 
         {/* Footer */}
         <footer className="flex items-center justify-between gap-4 border-t border-[#edf0ed] bg-[#fbfcfb] px-6 py-4 max-sm:flex-col max-sm:items-stretch max-sm:px-4">
-          <div className="text-[12px] text-[#64736a] [&_strong]:text-[#111827]">
+          <div className="text-[12px] text-[#4b5563] [&_strong]:text-[#111827]">
             {singleMode ? (
               <span>Click a file to use it, or upload a new image above.</span>
             ) : selectedIds.length > 0 ? (

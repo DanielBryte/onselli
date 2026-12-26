@@ -70,12 +70,15 @@ export async function GET() {
 export async function POST(request: Request) {
   try {
     const { session, creator } = await requireCreator();
+    const body = await request.json().catch(() => null);
+    const requestedReturnTo = typeof body?.returnTo === 'string' ? body.returnTo : '';
+    const returnPath = requestedReturnTo === '/workspace/earnings' ? '/workspace/earnings?connect=return' : '/workspace/settings/payouts?connect=return';
     const db = getDatabase();
     const [user] = await db.select({ email: users.email }).from(users).where(eq(users.id, session.user.id)).limit(1);
     if (!user?.email) return NextResponse.json({ error: 'Add an email address to your account before setting up payouts.' }, { status: 409 });
     const accountId = await ensureAccount(creator.id, session.user.id, user.email, creator.displayName, creator.countryCode ?? 'NG');
     const origin = new URL(request.url).origin;
-    const url = new URL('/workspace/earnings?connect=return', origin).toString();
+    const url = new URL(returnPath, origin).toString();
     const refreshUrl = new URL('/api/workspace/payouts/connect/refresh', origin).toString();
     const link = await createBachsAccountLink(accountId, { returnUrl: url, refreshUrl });
     if (!link.url || !link.url.startsWith('https://')) throw new Error('Bachs did not return a secure onboarding link.');

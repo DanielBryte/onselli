@@ -1,336 +1,1010 @@
 'use client';
+import Dialog from '@/app/components/ui/Dialog';
 import Input from '@/app/components/ui/Input';
-
-import { WorkspaceTopbar } from '@/app/workspace/WorkspaceTopbar';
-
 import WorkspaceSelect from '@/app/components/ui/WorkspaceSelect';
-
+import { WorkspaceTopbar } from '@/app/workspace/WorkspaceTopbar';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
-import { ArrowDownLeft, ArrowUpRight, Banknote, CheckCircle2, CircleHelp, ExternalLink, Landmark, LockKeyhole, RefreshCw, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { ArrowUpRight, Banknote, CircleHelp, ExternalLink, Landmark, LockKeyhole, ShieldAlert, ShieldCheck, X } from 'lucide-react';
 import CreatorNav from '../CreatorNav';
+import { WorkspacePageHeader } from '../WorkspacePageHeader';
 import { workspaceContentClass } from '../workspaceStyles';
 
-type Transaction = { id: string; type: string; bucket: string; amountMinor: string; currency: string; refType: string; reference: string; context: string; createdAt: string; orderGrossMinor: string | null; buyerPaidAmountMinor: string | null; buyerPaidCurrency: string | null; feesMinor: string | null; payoutStatus: string | null; providerReference: string | null };
-type Payout = { id: string; amount_minor: string; currency: string; source_amount_minor: string; source_currency: string; fee_minor: string; status: string; requested_at: string; updated_at: string; provider_ref: string | null; bank_snapshot: { destinationName?: string; type?: string; currency?: string; maskedDetails?: string; exchangeRate?: string | null } | null; timeline: { status: string; at: string; message: string }[]; decision_reason: string | null; failure_reason: string | null };
-type Destination = { id: string; name: string; type: string; currency: string; countryCode?: string | null; method: string; maskedDetails: string | null; verified: boolean; isDefault: boolean };
-type Earnings = { currency: string; currencies: string[]; range: string; balances: { pending: string; available: string; reserved: string; held: string }; paidOutMinor: string; payoutFeeMinor: string | null; riskPolicyReady: boolean; kycStatus: string; connect: { accountStatus: string; transfersStatus: string; payoutsStatus: string; internationalPayouts: boolean; requirements: { currentlyDue?: string[]; pendingVerification?: string[]; errors?: string[] } } | null; hasEarnings: boolean; destination: Destination | null; destinations: Destination[]; payouts: Payout[]; transactions: Transaction[] };
-type WalletTrend = { currency: WalletCurrency; range: Range; unit: 'day' | 'month'; points: { period: string; amountMinor: string }[] };
-type Range = '7' | '30' | '90' | 'all';
-type WalletCurrency = string;
-type WalletView = 'balance' | 'transactions' | 'methods';
+type Payout = {
+  id: string;
+  amount_minor: string;
+  currency: string;
+  source_amount_minor: string;
+  source_currency: string;
+  fee_minor: string;
+  status: string;
+  requested_at: string;
+  updated_at: string;
+  provider_ref: string | null;
+  bank_snapshot: {
+    destinationName?: string;
+    type?: string;
+    currency?: string;
+    maskedDetails?: string;
+    exchangeRate?: string | null;
+  } | null;
+  timeline: { status: string; at: string; message: string }[];
+  decision_reason: string | null;
+  failure_reason: string | null;
+};
 
-const currencyDigits = (currency: string) => /^(USDT|USDC)_/.test(currency) ? 6 : new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 2;
+type Destination = {
+  id: string;
+  name: string;
+  type: string;
+  currency: string;
+  countryCode?: string | null;
+  method: string;
+  maskedDetails: string | null;
+  verified: boolean;
+  isDefault: boolean;
+};
+
+type Earnings = {
+  currency: string;
+  currencies: string[];
+  range: string;
+  balances: { pending: string; available: string; reserved: string; held: string };
+  paidOutMinor: string;
+  payoutFeeMinor: string | null;
+  riskPolicyReady: boolean;
+  kycStatus: string;
+  connect: {
+    accountStatus: string;
+    transfersStatus: string;
+    payoutsStatus: string;
+    internationalPayouts: boolean;
+    requirements: { currentlyDue?: string[]; pendingVerification?: string[]; errors?: string[] };
+  } | null;
+  hasEarnings: boolean;
+  destination: Destination | null;
+  destinations: Destination[];
+  payouts: Payout[];
+};
+
+type WalletCurrency = string;
+
+const currencyDigits = (currency: string) =>
+  /^(USDT|USDC)_/.test(currency)
+    ? 6
+    : (new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 2);
 const currencyScale = (currency: string) => 10 ** currencyDigits(currency);
+
 const money = (minor: string | number, currency: WalletCurrency) => {
   try {
-    const value = BigInt(String(minor)); const negative = value < 0n; const absolute = negative ? -value : value; const digits = currencyDigits(currency); const scale = 10n ** BigInt(digits); const whole = absolute / scale; const fraction = (absolute % scale).toString().padStart(digits, '0');
+    const value = BigInt(String(minor));
+    const negative = value < 0n;
+    const absolute = negative ? -value : value;
+    const digits = currencyDigits(currency);
+    const scale = 10n ** BigInt(digits);
+    const whole = absolute / scale;
+    const fraction = (absolute % scale).toString().padStart(digits, '0');
     const grouped = new Intl.NumberFormat('en-NG', { maximumFractionDigits: 0 }).format(whole);
     if (!/^[A-Z]{3}$/.test(currency)) return `${currency} ${grouped}${digits ? `.${fraction}` : ''}`;
-    const formatter = new Intl.NumberFormat('en-NG', { style: 'currency', currency, minimumFractionDigits: digits, maximumFractionDigits: digits });
-    return formatter.formatToParts(negative ? -1 : 1).map(part => part.type === 'integer' ? grouped : part.type === 'fraction' ? fraction : part.value).join('');
-  } catch { return `${currency} ${String(minor)}`; }
+    const formatter = new Intl.NumberFormat('en-NG', {
+      style: 'currency',
+      currency,
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    });
+    return formatter
+      .formatToParts(negative ? -1 : 1)
+      .map(part => (part.type === 'integer' ? grouped : part.type === 'fraction' ? fraction : part.value))
+      .join('');
+  } catch {
+    return `${currency} ${String(minor)}`;
+  }
 };
+
 const toMinorUnits = (value: string, currency: string) => {
   let digits: number;
-  try { digits = currencyDigits(currency); } catch { return null; }
+  try {
+    digits = currencyDigits(currency);
+  } catch {
+    return null;
+  }
   const match = (digits ? new RegExp(`^(\\d+)(?:\\.(\\d{1,${digits}}))?$`) : /^(\d+)$/).exec(value.trim());
   if (!match) return null;
-  return BigInt(match[1] ?? '0') * (10n ** BigInt(digits)) + BigInt((match[2] ?? '').padEnd(digits, '0') || '0');
+  return BigInt(match[1] ?? '0') * 10n ** BigInt(digits) + BigInt((match[2] ?? '').padEnd(digits, '0') || '0');
 };
-const minorToInput = (minor: bigint, currency: string) => { const digits = currencyDigits(currency); const scale = 10n ** BigInt(digits); return digits ? `${minor / scale}.${(minor % scale).toString().padStart(digits, '0')}` : String(minor); };
-const dateTime = (value: string) => new Intl.DateTimeFormat('en-NG', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
+
+const minorToInput = (minor: bigint, currency: string) => {
+  const digits = currencyDigits(currency);
+  const scale = 10n ** BigInt(digits);
+  return digits ? `${minor / scale}.${(minor % scale).toString().padStart(digits, '0')}` : String(minor);
+};
+
+const dateTime = (value: string) =>
+  new Intl.DateTimeFormat('en-NG', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
 const readable = (value: string) => value.replaceAll('_', ' ').replace(/\b\w/g, letter => letter.toUpperCase());
-const periodLabel = (value: Range) => value === 'all' ? 'all time' : `the last ${value} days`;
 const pendingStatuses = ['requested', 'approved', 'processing'];
 
 export default function CreatorEarningsPage() {
   const [data, setData] = useState<Earnings | null>(null);
-  const [range, setRange] = useState<Range>('30');
   const [currency, setCurrency] = useState<WalletCurrency>('NGN');
   const [error, setError] = useState('');
+  const [modalOpen, setModalOpen] = useState(false);
+  const [modalError, setModalError] = useState('');
   const [amount, setAmount] = useState('');
   const [destinationId, setDestinationId] = useState('');
-  const [quote, setQuote] = useState<{ quoteId?: string; quoteRequired: boolean; sourceCurrency: string; destinationCurrency: string; sourceAmountMinor: string; destinationAmountMinor: string; feeMinor: string | null; totalDebitMinor: string | null; exchangeRate: string | null; expiresAt?: string } | null>(null);
+  const [quote, setQuote] = useState<{
+    quoteId?: string;
+    quoteRequired: boolean;
+    sourceCurrency: string;
+    destinationCurrency: string;
+    sourceAmountMinor: string;
+    destinationAmountMinor: string;
+    feeMinor: string | null;
+    totalDebitMinor: string | null;
+    exchangeRate: string | null;
+    expiresAt?: string;
+  } | null>(null);
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState('');
   const [connectBusy, setConnectBusy] = useState(false);
-  const [activeView, setActiveView] = useState<WalletView>('balance');
   const [retryToken, setRetryToken] = useState(0);
-  const [trend, setTrend] = useState<WalletTrend | null>(null);
-  const [trendLoading, setTrendLoading] = useState(true);
-  const [trendError, setTrendError] = useState('');
 
-  const load = useCallback(async (selectedRange: Range, selectedCurrency: WalletCurrency, signal?: AbortSignal) => {
-    const response = await fetch(`/api/workspace/earnings?range=${selectedRange}&currency=${selectedCurrency}`, { cache: 'no-store', signal });
-    const payload = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(payload.error || 'Your wallet could not be loaded.');
-    if (signal?.aborted) return;
-    setData(payload as Earnings);
-    if (!destinationId) {
-      const suggested = (payload.destinations as Destination[] | undefined)?.find(item => item.currency === selectedCurrency && item.isDefault && item.verified)
-        ?? (payload.destinations as Destination[] | undefined)?.find(item => item.currency === selectedCurrency && item.verified)
-        ?? (payload.destinations as Destination[] | undefined)?.find(item => item.isDefault && item.verified)
-        ?? (payload.destinations as Destination[] | undefined)?.find(item => item.verified);
-      if (suggested) setDestinationId(suggested.id);
-    }
-    setError('');
-    if (!signal?.aborted && typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('connect')) {
-      const statusResponse = await fetch('/api/workspace/payouts/connect', { cache: 'no-store', signal });
-      const status = await statusResponse.json().catch(() => ({}));
-      if (statusResponse.ok) setData(current => current ? { ...current, connect: { accountStatus: status.status, transfersStatus: status.transfersStatus, payoutsStatus: status.payoutsStatus, internationalPayouts: status.internationalPayouts === true, requirements: status.requirements } } : current);
-      window.history.replaceState({}, '', window.location.pathname);
-    }
-  }, [destinationId]);
+  const load = useCallback(
+    async (selectedCurrency: WalletCurrency, signal?: AbortSignal) => {
+      const response = await fetch(`/api/workspace/earnings?range=30&currency=${selectedCurrency}`, {
+        cache: 'no-store',
+        signal,
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.error || 'Your wallet could not be loaded.');
+      if (signal?.aborted) return;
+      setData(payload as Earnings);
+      if (!destinationId) {
+        const suggested =
+          (payload.destinations as Destination[] | undefined)?.find(
+            item => item.currency === selectedCurrency && item.isDefault && item.verified,
+          ) ??
+          (payload.destinations as Destination[] | undefined)?.find(
+            item => item.currency === selectedCurrency && item.verified,
+          ) ??
+          (payload.destinations as Destination[] | undefined)?.find(item => item.isDefault && item.verified) ??
+          (payload.destinations as Destination[] | undefined)?.find(item => item.verified);
+        if (suggested) setDestinationId(suggested.id);
+      }
+      setError('');
+      if (!signal?.aborted && typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('connect')) {
+        const statusResponse = await fetch('/api/workspace/payouts/connect', { cache: 'no-store', signal });
+        const status = await statusResponse.json().catch(() => ({}));
+        if (statusResponse.ok) {
+          setData(current =>
+            current
+              ? {
+                  ...current,
+                  connect: {
+                    accountStatus: status.status,
+                    transfersStatus: status.transfersStatus,
+                    payoutsStatus: status.payoutsStatus,
+                    internationalPayouts: status.internationalPayouts === true,
+                    requirements: status.requirements,
+                  },
+                }
+              : current,
+          );
+        }
+        window.history.replaceState({}, '', window.location.pathname);
+      }
+    },
+    [destinationId],
+  );
 
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
     setError('');
-    void load(range, currency, controller.signal).catch(cause => {
-      if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : 'Your wallet could not be loaded.');
-    }).finally(() => { if (!controller.signal.aborted) setLoading(false); });
-    return () => controller.abort();
-  }, [load, range, currency, retryToken]);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    setTrendLoading(true);
-    setTrendError('');
-    void fetch(`/api/workspace/earnings/trend?range=${range}&currency=${currency}`, { cache: 'no-store', signal: controller.signal })
-      .then(async response => {
-        const payload = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(payload.error || 'Wallet activity could not be loaded.');
-        if (!controller.signal.aborted) setTrend(payload as WalletTrend);
+    void load(currency, controller.signal)
+      .catch(cause => {
+        if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : 'Your wallet could not be loaded.');
       })
-      .catch(cause => { if (!controller.signal.aborted) setTrendError(cause instanceof Error ? cause.message : 'Wallet activity could not be loaded.'); })
-      .finally(() => { if (!controller.signal.aborted) setTrendLoading(false); });
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
     return () => controller.abort();
-  }, [range, currency, retryToken]);
+  }, [load, currency, retryToken]);
 
   const activePayout = useMemo(() => data?.payouts.find(item => pendingStatuses.includes(item.status)), [data]);
-  const selectedDestination = data?.destinations.find(item => item.id === destinationId) ?? data?.destination ?? null;
-  const failedPayout = useMemo(() => data?.payouts[0]?.status === 'failed' ? data.payouts[0] : undefined, [data]);
+  const verifiedDestinations = useMemo(() => (data?.destinations ?? []).filter(item => item.verified), [data]);
+  const selectedDestination =
+    data?.destinations.find(item => item.id === destinationId) ??
+    verifiedDestinations.find(item => item.currency === currency && item.isDefault) ??
+    verifiedDestinations.find(item => item.currency === currency) ??
+    verifiedDestinations[0] ??
+    null;
+  const failedPayout = useMemo(() => (data?.payouts[0]?.status === 'failed' ? data.payouts[0] : undefined), [data]);
   const isCurrentCurrency = data?.currency === currency;
-  const isCurrentRange = data?.range === range;
-  const isCurrentData = isCurrentCurrency && isCurrentRange;
-  const selectedRouteNeedsInternational = Boolean(selectedDestination && (selectedDestination.type === 'mobile_money' || selectedDestination.type === 'crypto_wallet' || (selectedDestination.type === 'bank_account' && selectedDestination.countryCode !== 'NG')));
+  const selectedRouteNeedsInternational = Boolean(
+    selectedDestination &&
+      (selectedDestination.type === 'mobile_money' ||
+        selectedDestination.type === 'crypto_wallet' ||
+        (selectedDestination.type === 'bank_account' && selectedDestination.countryCode !== 'NG')),
+  );
   const connectStatus = data?.connect?.accountStatus ?? 'not_created';
   const availableMinor = BigInt(data?.balances.available ?? '0');
   const configuredFeeMinor = BigInt(data?.payoutFeeMinor ?? '0');
   const currentQuoteFeeMinor = quote?.totalDebitMinor ? BigInt(quote.totalDebitMinor) - BigInt(quote.sourceAmountMinor) : null;
   const withdrawFeeMinor = currentQuoteFeeMinor ?? (selectedDestination?.currency === currency ? configuredFeeMinor : 0n);
   const maxWithdrawMinor = availableMinor > withdrawFeeMinor ? availableMinor - withdrawFeeMinor : 0n;
-  const connectReady = data?.connect?.payoutsStatus === 'active' && data.connect.transfersStatus === 'active' && data.kycStatus === 'approved';
-  const withdrawReason = !data ? 'Loading withdrawal eligibility…'
-    : !isCurrentCurrency ? `Updating ${currency} withdrawal details…`
-    : !data.hasEarnings ? 'Withdrawals become available after your first successful sale.'
-    : !connectReady ? connectStatus === 'pending_review' ? 'Bachs is reviewing your verification.' : 'Complete identity verification with Bachs.'
-    : !selectedDestination ? 'Add a supported payout destination in Payout settings.'
-    : !selectedDestination.verified ? 'Your payout destination is still being verified by Bachs.'
-    : selectedRouteNeedsInternational && currency !== 'USD' ? 'This international bank or mobile-money route must be funded from your USD balance. Switch to USD to continue.'
-    : selectedRouteNeedsInternational && !data.connect?.internationalPayouts ? 'Enable international payouts in Bachs verification and complete your name, email, and address details.'
-    : activePayout ? 'A withdrawal is already being processed.'
-    : !data.riskPolicyReady ? 'Withdrawals are paused until Onselli configures its approved refund and dispute reserve policy.'
-    : availableMinor <= 0n ? `There is no available ${currency} balance to withdraw.`
-    : data.payoutFeeMinor === null && selectedDestination.currency === currency ? 'Withdrawals are paused until the confirmed Bachs payout fee is configured for this route.'
-    : selectedDestination.currency === currency && availableMinor <= configuredFeeMinor ? 'There are no settled funds available to cover a withdrawal and its fee.'
-    : '';
+  const connectReady =
+    data?.connect?.payoutsStatus === 'active' && data.connect.transfersStatus === 'active' && data.kycStatus === 'approved';
+  const withdrawReason = !data
+    ? 'Loading withdrawal eligibility…'
+    : !isCurrentCurrency
+      ? `Updating ${currency} withdrawal details…`
+      : !data.hasEarnings
+        ? 'Withdrawals become available after your first successful sale.'
+        : !connectReady
+          ? connectStatus === 'pending_review'
+            ? 'Bachs is reviewing your verification.'
+            : 'Complete identity verification with Bachs in Payout settings.'
+          : !selectedDestination
+            ? 'Add a supported payout destination in Payout settings.'
+            : !selectedDestination.verified
+              ? 'Your payout destination is still being verified by Bachs.'
+              : selectedRouteNeedsInternational && currency !== 'USD'
+                ? 'This international bank or mobile-money route must be funded from your USD balance. Switch to USD to continue.'
+                : selectedRouteNeedsInternational && !data.connect?.internationalPayouts
+                  ? 'Enable international payouts in Bachs verification and complete your name, email, and address details.'
+                  : activePayout
+                    ? 'A withdrawal is already being processed.'
+                    : !data.riskPolicyReady
+                      ? 'Withdrawals are paused until Onselli configures its approved refund and dispute reserve policy.'
+                      : availableMinor <= 0n
+                        ? `There is no available ${currency} balance to withdraw.`
+                        : data.payoutFeeMinor === null && selectedDestination.currency === currency
+                          ? 'Withdrawals are paused until the confirmed Bachs payout fee is configured for this route.'
+                          : selectedDestination.currency === currency && availableMinor <= configuredFeeMinor
+                            ? 'There are no settled funds available to cover a withdrawal and its fee.'
+                            : '';
 
   async function startVerification() {
-    setConnectBusy(true); setError('');
+    setConnectBusy(true);
+    setError('');
     try {
-      const response = await fetch('/api/workspace/payouts/connect', { method: 'POST' });
+      const response = await fetch('/api/workspace/payouts/connect', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ returnTo: '/workspace/earnings' }),
+      });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok || typeof payload.url !== 'string') throw new Error(payload.error || 'Could not open verification.');
       window.location.assign(payload.url);
-    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not open verification.'); setConnectBusy(false); }
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Could not open verification.');
+      setConnectBusy(false);
+    }
+  }
+
+  function openWithdrawModal() {
+    setModalError('');
+    setQuote(null);
+    setModalOpen(true);
   }
 
   async function requestPayout(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!data || !isCurrentCurrency || withdrawReason) return;
-    setBusy(true); setError(''); setNotice('');
+    setBusy(true);
+    setModalError('');
+    setNotice('');
     try {
       const amountMinor = toMinorUnits(amount, currency);
-      if (amountMinor === null || amountMinor <= 0n) throw new Error(`Enter a valid ${currency} amount using the decimal places for that currency.`);
-      if (selectedDestination?.currency === currency && amountMinor + configuredFeeMinor > availableMinor) throw new Error('The amount and payout fee exceed your available balance.');
-      if (!selectedDestination?.id) throw new Error('Add a supported payout destination in Payout settings.');
-      if (quote && ((quote.expiresAt && quote.expiresAt <= new Date().toISOString()) || quote.sourceCurrency !== currency || quote.sourceAmountMinor !== String(amountMinor) || selectedDestination.currency !== quote.destinationCurrency)) setQuote(null);
-      if (!quote || (quote.expiresAt && quote.expiresAt <= new Date().toISOString()) || quote.sourceCurrency !== currency || quote.sourceAmountMinor !== String(amountMinor) || selectedDestination.currency !== quote.destinationCurrency) {
-        const quoteResponse = await fetch('/api/workspace/payouts/quotes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ destinationId: selectedDestination.id, sourceCurrency: currency, amountMinor: amountMinor.toString() }) });
+      if (amountMinor === null || amountMinor <= 0n) {
+        throw new Error(`Enter a valid ${currency} amount using the decimal places for that currency.`);
+      }
+      if (selectedDestination?.currency === currency && amountMinor + configuredFeeMinor > availableMinor) {
+        throw new Error('The amount and payout fee exceed your available balance.');
+      }
+      if (!selectedDestination?.id) {
+        throw new Error('Add a supported payout destination in Payout settings.');
+      }
+      const quoteStale =
+        !quote ||
+        (quote.expiresAt && quote.expiresAt <= new Date().toISOString()) ||
+        quote.sourceCurrency !== currency ||
+        quote.sourceAmountMinor !== String(amountMinor) ||
+        selectedDestination.currency !== quote.destinationCurrency;
+
+      if (quoteStale) {
+        setQuote(null);
+        const quoteResponse = await fetch('/api/workspace/payouts/quotes', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            destinationId: selectedDestination.id,
+            sourceCurrency: currency,
+            amountMinor: amountMinor.toString(),
+          }),
+        });
         const quoted = await quoteResponse.json().catch(() => ({}));
         if (!quoteResponse.ok) throw new Error(quoted.error || 'Could not get a current payout quote.');
-        if (!quoted.feeAvailable || !quoted.totalDebitMinor) throw new Error('The confirmed payout fee is not configured for this route. Contact support before withdrawing.');
-        if (BigInt(quoted.totalDebitMinor) > availableMinor) throw new Error('The quoted amount and fees exceed your available balance.');
+        if (!quoted.feeAvailable || !quoted.totalDebitMinor) {
+          throw new Error('The confirmed payout fee is not configured for this route. Contact support before withdrawing.');
+        }
+        if (BigInt(quoted.totalDebitMinor) > availableMinor) {
+          throw new Error('The quoted amount and fees exceed your available balance.');
+        }
         setQuote({ ...quoted, quoteRequired: Boolean(quoted.quoteRequired) });
-        setNotice('Review the payout amount, destination, and fees, then confirm this withdrawal.');
         return;
       }
-      if (!quote.totalDebitMinor || BigInt(quote.totalDebitMinor) > availableMinor) throw new Error('The quoted amount and fees exceed your available balance. Get a fresh quote.');
-      const response = await fetch('/api/workspace/payouts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ destinationId: selectedDestination.id, sourceCurrency: currency, amountMinor: amountMinor.toString(), ...(quote.quoteRequired && quote.quoteId ? { quoteId: quote.quoteId } : {}) }) });
+
+      if (!quote.totalDebitMinor || BigInt(quote.totalDebitMinor) > availableMinor) {
+        throw new Error('The quoted amount and fees exceed your available balance. Get a fresh quote.');
+      }
+      const response = await fetch('/api/workspace/payouts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          destinationId: selectedDestination.id,
+          sourceCurrency: currency,
+          amountMinor: amountMinor.toString(),
+          ...(quote.quoteRequired && quote.quoteId ? { quoteId: quote.quoteId } : {}),
+        }),
+      });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.error || 'Your withdrawal request could not be submitted.');
-      setNotice('Withdrawal submitted to Bachs. The amount is reserved while the payout is processed.'); setAmount(''); setQuote(null);
+      setNotice('Withdrawal submitted. Your funds are on the way and will arrive shortly.');
+      setAmount('');
+      setQuote(null);
+      setModalOpen(false);
       setRetryToken(value => value + 1);
-    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Your withdrawal request could not be submitted.'); }
-    finally { setBusy(false); }
+    } catch (cause) {
+      setModalError(cause instanceof Error ? cause.message : 'Your withdrawal request could not be submitted.');
+    } finally {
+      setBusy(false);
+    }
   }
 
-  return <main className="creator-dashboard grid min-h-dvh min-w-0 grid-cols-[270px_minmax(0,1fr)] bg-[#f7f8f6] font-[var(--font-manrope)] text-[#111827] has-[.is-collapsed]:grid-cols-[76px_minmax(0,1fr)] max-[1023px]:block max-[1023px]:min-h-dvh max-[1023px]:overflow-x-clip"><CreatorNav/><div className="creator-dashboard__main min-w-0 bg-white max-[1023px]:w-full">
-    <WorkspaceTopbar><div className="creator-breadcrumb flex min-w-0 max-w-full flex-wrap items-center gap-[11px] text-[13px] tracking-[.005em] text-[#99a29c] max-[850px]:gap-1.5 max-[850px]:text-xs max-[850px]:[&>strong]:min-w-0 max-[850px]:[&>strong]:[overflow-wrap:anywhere] [&>strong]:font-bold [&>strong]:text-[#111827]"><Link href="/workspace">Workspace</Link><span>/</span><strong>Wallet &amp; Payouts</strong></div></WorkspaceTopbar>
-    <div className={`${workspaceContentClass} creator-dashboard__body grid gap-[18px] max-[700px]:gap-[18px] max-[700px]:pt-[18px] [&_button:focus-visible]:outline-[3px] [&_button:focus-visible]:outline-[#9bc9aa] [&_button:focus-visible]:outline-offset-2 [&_a:focus-visible]:outline-[3px] [&_a:focus-visible]:outline-[#9bc9aa] [&_a:focus-visible]:outline-offset-2 [&_select:focus-visible]:outline-[3px] [&_select:focus-visible]:outline-[#9bc9aa] [&_select:focus-visible]:outline-offset-2 [&_input:focus-visible]:outline-[3px] [&_input:focus-visible]:outline-[#9bc9aa] [&_input:focus-visible]:outline-offset-2 [&_.workspace-select__trigger:focus]:!border-[#087653] [&_.workspace-select__trigger:focus]:!outline-none [&_.workspace-select__trigger:focus]:!shadow-none [&_.workspace-select__trigger:focus-visible]:!border-[#087653] [&_.workspace-select__trigger:focus-visible]:!outline-none [&_.workspace-select__trigger:focus-visible]:!shadow-none`}>
-      <header className="mb-6 min-w-0 grid grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_auto] gap-x-6 gap-y-[6px] max-[700px]:mb-[18px] max-[700px]:!gap-x-3 max-[420px]:!grid-cols-1 max-[420px]:!grid-rows-[auto_auto_auto] max-[420px]:!gap-y-[9px]"><div className="contents"><h1 className="col-start-1 row-start-1 m-0 text-[#111827] text-[clamp(29px,2.6vw,36px)] font-bold leading-[1.16] tracking-[-.04em] max-[700px]:text-[clamp(27px,7vw,32px)]">Wallet &amp; payouts</h1><p className="col-start-1 row-start-2 m-0 max-w-[680px] text-[#5f6f65] text-sm leading-[1.6]">Manage your balances, payouts, and transaction history.</p></div><button className="col-start-2 row-start-1 row-span-2 !m-0 inline-flex min-h-[39px] flex-none cursor-pointer items-center justify-center gap-2 rounded-[7px] bg-[#07573d] px-3 text-xs font-semibold text-white transition-colors duration-150 hover:bg-[#064731] disabled:cursor-not-allowed disabled:bg-[#e9eeea] disabled:text-[#89948c] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#77bd8c] motion-reduce:transition-none max-[700px]:min-h-[42px] max-[700px]:px-3 max-[700px]:text-xs max-[420px]:col-start-1 max-[420px]:row-start-3 max-[420px]:row-span-1 max-[420px]:justify-self-start max-[420px]:self-start" type={activeView === 'balance' ? 'submit' : 'button'} form={activeView === 'balance' ? 'wallet-withdraw-form' : undefined} onClick={activeView === 'balance' ? undefined : () => setActiveView('balance')} disabled={activeView === 'balance' ? (!isCurrentCurrency || Boolean(withdrawReason) || busy) : false}>{busy ? 'Submitting…' : activeView === 'balance' ? 'Withdraw funds' : 'Go to balance'}<ArrowUpRight size={16}/></button></header>
-      {notice && <p className="rounded-[9px] bg-[#e9f9ef] px-[14px] py-3 text-xs text-[#155b35]" role="status">{notice}</p>}
-      {error && <div className="flex items-center gap-[13px] rounded-[13px] border border-[#f0d9d4] bg-[#fff9f8] p-[18px] text-[#a9493d]" role="alert"><CircleHelp size={19}/><div className="flex-1"><strong className="text-xs">Wallet needs attention</strong><p className="mt-1 mb-0 text-[11px] leading-[1.5]">{error}</p></div><button className="inline-flex min-h-[38px] cursor-pointer items-center justify-center gap-[7px] whitespace-nowrap rounded-lg border border-[#edd3ce] bg-[var(--ui-color-surface)] px-[13px] text-[11px] font-semibold text-[#9e463a] hover:border-[#d9aaa2] hover:bg-[#fff4f2] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#e8b6ad]" type="button" onClick={() => { setLoading(true); setError(''); setRetryToken(value => value + 1); }}>Retry</button></div>}
-      {loading && !data ? <WalletSkeleton/> : data && <>
-        {!connectReady && connectStatus !== 'pending_review' && <div className={`flex min-w-0 items-center gap-3 rounded-xl border p-[13px_15px] max-[767px]:!items-start max-[767px]:!flex-wrap ${!data.hasEarnings ? 'border-[#d8e8dd] bg-[#f5faf6]' : 'border-[#ecdcb8] bg-[#fffaf0]'}`}><span className={`grid size-[35px] flex-none place-items-center rounded-[10px] ${!data.hasEarnings ? 'bg-[#e4f1e8] text-[#176044]' : 'bg-[#f8edcf] text-[#927238]'}`}><ShieldCheck size={18}/></span><div className="min-w-0 flex-1 max-[767px]:min-w-[calc(100%_-_50px)]"><strong className={`text-sm font-[680] ${!data.hasEarnings ? 'text-[#214b36]' : 'text-[#594921]'}`}>{connectStatus === 'rejected' ? 'Verification needs attention' : data.hasEarnings ? 'Verify your identity to withdraw' : 'Get ready for your first payout'}</strong><p className={`mt-1 mb-0 text-[13px] leading-[1.45] ${!data.hasEarnings ? 'text-[#5c7064]' : 'text-[#82734e]'}`}>{connectStatus === 'rejected' ? 'Review your details with Bachs to continue setting up payouts.' : data.hasEarnings ? 'Complete Bachs’ secure verification. Onselli receives your status, not your identity documents.' : 'Complete identity verification with Bachs now. Withdrawals become available after your first successful sale.'}</p></div><button className={`min-h-[39px] cursor-pointer rounded-lg border px-[14px] text-[13px] font-[650] ${!data.hasEarnings ? 'border-[#0b6648] bg-[#0b6648] text-white hover:border-[#07543b] hover:bg-[#07543b]' : 'border-[#d9ad54] bg-white text-[#694b0e]'}`} type="button" onClick={() => void startVerification()} disabled={connectBusy}>{connectBusy ? 'Opening…' : connectStatus === 'rejected' ? 'Review details' : data.hasEarnings ? 'Verify now' : 'Start verification'}</button></div>}
-        {!connectReady && connectStatus === 'pending_review' && <div className="flex min-w-0 items-center gap-3 rounded-xl border border-[#d5e8d9] bg-[#f4faf5] p-[13px_15px] max-[767px]:!items-start max-[767px]:!flex-wrap"><span className="grid size-[35px] flex-none place-items-center rounded-[10px] bg-[#f8edcf] text-[#927238]"><ShieldCheck size={18}/></span><div className="min-w-0 flex-1 max-[767px]:min-w-[calc(100%_-_50px)]"><strong className="text-sm font-[680] text-[#594921]">Verification is under review</strong><p className="mt-1 mb-0 text-[13px] leading-[1.45] text-[#82734e]">Bachs will update this page when the review is complete. Withdrawals become available after your first successful sale and verification approval.</p></div></div>}
+  return (
+    <main className="creator-dashboard grid min-h-dvh min-w-0 grid-cols-[270px_minmax(0,1fr)] bg-[#f7f8f6] font-[var(--font-manrope)] text-[#111827] has-[.is-collapsed]:grid-cols-[76px_minmax(0,1fr)] max-[1023px]:block max-[1023px]:min-h-dvh max-[1023px]:overflow-x-clip">
+      <CreatorNav />
+      <div className="creator-dashboard__main min-w-0 bg-white max-[1023px]:w-full">
+        <WorkspaceTopbar>
+          <div className="creator-breadcrumb flex min-w-0 max-w-full flex-wrap items-center gap-[11px] text-[13px] tracking-[.005em] text-[#6b7280] max-[850px]:gap-1.5 max-[850px]:text-xs max-[850px]:[&>strong]:min-w-0 max-[850px]:[&>strong]:[overflow-wrap:anywhere] [&>strong]:font-bold [&>strong]:text-[#111827]">
+            <Link href="/workspace">Workspace</Link>
+            <span>/</span>
+            <strong>Wallet &amp; Payouts</strong>
+          </div>
+        </WorkspaceTopbar>
 
-        <div className="flex items-center justify-between gap-[18px] max-[700px]:items-start max-[700px]:flex-col max-[700px]:gap-[10px]"><div className="grid gap-[3px]"><span className="text-[15px] font-[680] tracking-[-.01em] text-[#111827]">Wallet balance</span><p className="m-0 text-[13px] text-[#718077]">Current ledger balances in {data.currency}. Each currency is kept separate.</p></div><div className="grid justify-items-end gap-1.5 max-[700px]:justify-items-start"><div className="inline-flex flex-none gap-[3px] rounded-[10px] border border-[#e0e8e2] bg-[#f4f7f4] p-[3px]" role="group" aria-label="Balance currency">{data.currencies.map((code) => <button type="button" key={code} aria-pressed={currency === code} className={`min-h-[34px] cursor-pointer rounded-[7px] border-0 bg-transparent px-[13px] text-[13px] font-semibold text-[#637168] transition-[color,background-color,box-shadow] duration-150 ${currency === code ? 'bg-white text-[#144b37] shadow-[0_1px_3px_#173b2815]' : ''}`} onClick={() => { setAmount(''); setQuote(null); setCurrency(code); }}>{code}</button>)}</div>{loading && !isCurrentCurrency && <span className="inline-flex items-center gap-1.5 text-xs leading-[1.3] text-[#68796e]" role="status"><i className="size-[13px] animate-[wallet-inline-spin_.75s_linear_infinite] rounded-full border-2 border-[#dbe7de] border-t-[#28704e] motion-reduce:animate-none"/>Updating to {currency}; still showing {data.currency}</span>}{error && !isCurrentCurrency && <span className="text-xs leading-[1.3] text-[#9d3027]" role="status">Showing {data.currency}; {currency} balances could not be loaded.</span>}</div></div>
-        <section className="grid grid-cols-3 gap-3 max-[700px]:grid-cols-2 max-[700px]:gap-2 max-[420px]:grid-cols-1" aria-label={`Wallet balances in ${data.currency}`}>
-          <BalanceCard label="Available to withdraw" value={money(data.balances.available, data.currency)} detail="Settled funds, subject to withdrawal eligibility"/>
-          <BalanceCard label="Pending" value={money(data.balances.pending, data.currency)} detail="Funds awaiting settlement"/>
-          <BalanceCard label="Paid out" value={money(data.paidOutMinor, data.currency)} detail="Total sent to payout destinations"/>
-        </section>
+        <div
+          className={`${workspaceContentClass} creator-dashboard__body grid gap-[18px] max-[700px]:gap-[18px] max-[700px]:pt-[18px] [&_button:focus-visible]:outline-[3px] [&_button:focus-visible]:outline-[#9bc9aa] [&_button:focus-visible]:outline-offset-2 [&_a:focus-visible]:outline-[3px] [&_a:focus-visible]:outline-[#9bc9aa] [&_a:focus-visible]:outline-offset-2 [&_select:focus-visible]:outline-[3px] [&_select:focus-visible]:outline-[#9bc9aa] [&_select:focus-visible]:outline-offset-2 [&_input:focus-visible]:outline-[3px] [&_input:focus-visible]:outline-[#9bc9aa] [&_input:focus-visible]:outline-offset-2 [&_.workspace-select__trigger:focus]:!border-[#087653] [&_.workspace-select__trigger:focus]:!outline-none [&_.workspace-select__trigger:focus]:!shadow-none [&_.workspace-select__trigger:focus-visible]:!border-[#087653] [&_.workspace-select__trigger:focus-visible]:!outline-none [&_.workspace-select__trigger:focus-visible]:!shadow-none`}
+        >
+          <WorkspacePageHeader
+            title="Wallet & payouts"
+            description="View your balances, withdraw funds, and track payout history."
+            actions={
+              <>
+                <Link
+                  className="inline-flex min-h-[39px] items-center justify-center gap-1.5 rounded-[7px] border border-[#dce5de] bg-white px-3 text-xs font-semibold text-[#111827] transition-colors duration-150 hover:bg-[#f4f7f4] max-[700px]:min-h-[42px]"
+                  href="/workspace/settings/payouts"
+                >
+                  Payout settings
+                </Link>
+                <button
+                  className="!m-0 inline-flex min-h-[39px] flex-none cursor-pointer items-center justify-center gap-2 rounded-[7px] bg-[#07573d] px-3.5 text-xs font-semibold text-white transition-colors duration-150 hover:bg-[#064731] disabled:cursor-not-allowed disabled:bg-[#e9eeea] disabled:text-[#6b7280] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#77bd8c] motion-reduce:transition-none max-[700px]:min-h-[42px]"
+                  type="button"
+                  disabled={loading && !data}
+                  onClick={openWithdrawModal}
+                >
+                  Withdraw funds
+                  <ArrowUpRight size={16} />
+                </button>
+              </>
+            }
+          />
 
-        {data.payouts.length > 0 && <section className="min-w-0 rounded-[14px] border border-[#e1e8e3] bg-white p-[19px] shadow-[0_1px_3px_#173b2806] max-[700px]:p-[15px] !p-[17px_19px] max-[420px]:!p-[14px]" aria-labelledby="wallet-payout-history-title"><div className="flex items-center justify-between gap-3 border-b border-[#e9eeea] pb-3"><div><h2 className="m-0 text-[17px] font-bold tracking-[-.02em] text-[#111827]" id="wallet-payout-history-title">Withdrawal history</h2><p className="mt-1 mb-0 text-xs text-[#78867d]">Amounts and statuses are shown in their own currencies.</p></div></div><div>{data.payouts.slice(0, 8).map(payout => { const tone = statusClass(payout.status); return <article className="grid grid-cols-[34px_minmax(0,1fr)_auto] items-center gap-[11px] border-b border-[#edf1ee] py-[11px] last:border-0 max-[420px]:grid-cols-[30px_minmax(0,1fr)_auto] max-[420px]:gap-2" key={payout.id}><span className={`grid size-8 place-items-center rounded-[9px] ${tone === 'pending' ? 'bg-[#fff4dc] text-[#8a6518]' : tone === 'attention' ? 'bg-[#ffebe8] text-[#ae3127]' : 'bg-[#eaf3ed] text-[#246546]'}`}><ArrowUpRight size={15}/></span><div className="grid min-w-0 gap-[3px]"><strong className="overflow-hidden text-ellipsis whitespace-nowrap text-[13px] font-[630] text-[#111827] max-[420px]:text-xs">{money(payout.amount_minor, payout.currency)} to {payout.bank_snapshot?.destinationName ?? 'saved payout destination'}</strong><small className="text-xs text-[#7b887f]">Debited {money((BigInt(payout.source_amount_minor) + BigInt(payout.fee_minor)).toString(), payout.source_currency)} · fee {money(payout.fee_minor, payout.source_currency)}</small><small className="text-xs text-[#7b887f]">{payout.bank_snapshot?.type ?? 'destination'} · {payout.bank_snapshot?.maskedDetails ?? 'masked details unavailable'} · requested {dateTime(payout.requested_at)}</small><small className="text-xs text-[#7b887f]">Status: {payout.timeline.length ? payout.timeline.map(step => `${readable(step.status)} · ${dateTime(step.at)}`).join(' → ') : readable(payout.status)}</small><small className="text-xs text-[#7b887f]">Support reference: {payout.provider_ref ?? 'pending'}</small>{(payout.failure_reason || payout.decision_reason) && <small className="text-xs text-[#7b887f]">{payout.failure_reason || payout.decision_reason}</small>}</div><b className={`whitespace-nowrap rounded px-[7px] py-1 text-[9px] font-semibold ${tone === 'success' ? 'bg-[#e8f4eb] text-[#21663e]' : tone === 'pending' ? 'bg-[#fff5e2] text-[#88601d]' : tone === 'attention' ? 'bg-[#fff0ed] text-[#a43d34]' : 'bg-[#f1f3f1] text-[#68766d]'}`}>{readable(payout.status)}</b></article>; })}</div></section>}
-
-        <nav className="flex gap-6 overflow-x-auto border-b border-[#e2e9e4] [scrollbar-width:thin] max-[700px]:gap-[19px]" role="tablist" aria-label="Wallet sections">
-          {([['balance', 'Balance'], ['transactions', 'Transactions'], ['methods', 'Payout methods']] as [WalletView, string][]).map(([view, label], index, views) => <button key={view} id={`wallet-tab-${view}`} role="tab" type="button" aria-selected={activeView === view} tabIndex={activeView === view ? 0 : -1} className={`relative min-h-[47px] flex-none cursor-pointer whitespace-nowrap border-0 bg-transparent px-[3px] text-sm font-[590] text-[#68776e] transition-colors duration-150 hover:text-[#104d38] motion-reduce:transition-none max-[700px]:min-h-11 max-[700px]:text-[13px] after:absolute after:right-0 after:bottom-[-1px] after:left-0 after:h-0.5 after:bg-[#10513a] after:content-[''] ${activeView === view ? 'font-[680] text-[#104d38]' : 'after:hidden'}`} onClick={() => setActiveView(view)} onKeyDown={event => { if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') { event.preventDefault(); const direction = event.key === 'ArrowRight' ? 1 : -1; const nextView = views[(index + direction + views.length) % views.length]?.[0]; if (!nextView) return; setActiveView(nextView); document.getElementById(`wallet-tab-${nextView}`)?.focus(); } }}>{label}</button>)}
-        </nav>
-
-        {failedPayout && <div className="flex items-center gap-3 rounded-xl border border-[#f0cbc6] bg-[#fff6f5] px-[15px] py-[13px] max-[700px]:items-start max-[700px]:flex-wrap" role="status"><span className="grid size-[34px] flex-none place-items-center rounded-full bg-[#ffebe8] text-[#b42318]"><ShieldAlert size={17}/></span><div className="min-w-0 flex-1 max-[700px]:basis-[calc(100%_-_48px)]"><strong className="text-sm font-[680] text-[#8f2119]">Latest payout failed</strong><p className="mt-[3px] mb-0 break-words text-[13px] text-[#88534d]">{money((BigInt(failedPayout.source_amount_minor) + BigInt(failedPayout.fee_minor)).toString(), failedPayout.source_currency)} was returned to your available balance, including the payout fee. {failedPayout.failure_reason || failedPayout.decision_reason || 'Review your payout method before submitting another withdrawal.'}</p></div><Link className="inline-flex flex-none items-center gap-1.5 text-[13px] font-[650] text-[#8f2119] max-[700px]:ml-[46px]" href="/workspace/settings/payouts">Review payout method<ExternalLink size={14}/></Link></div>}
-
-        {activeView === 'balance' && <section className="grid min-w-0 gap-[14px]" id="wallet-panel-balance" role="tabpanel" aria-labelledby="wallet-tab-balance" tabIndex={0}>
-        <WalletTrendPanel trend={trend} currency={currency} range={range} loading={trendLoading} error={trendError} onRangeChange={setRange}/>
-        <section className="grid grid-cols-[minmax(190px,.7fr)_minmax(0,1.3fr)] items-center gap-[18px] rounded-xl border border-[#e2e9e4] bg-[#f9fbf9] p-[14px_16px] max-[700px]:grid-cols-1 max-[700px]:gap-[10px]" aria-labelledby="wallet-breakdown-title"><div><h2 id="wallet-breakdown-title" className="m-0 text-sm font-[680] tracking-[-.01em] text-[#111827]">Other balance states</h2><p className="mt-[3px] mb-0 text-xs text-[#78867d]">These funds are not currently available to withdraw.</p></div><dl className="m-0 grid grid-cols-2 gap-0 max-[420px]:grid-cols-1">{([['Reserved', 'Withdrawal in progress', data.balances.reserved, LockKeyhole], ['Held', 'Refund and dispute reserve', data.balances.held, ShieldAlert]] as const).map(([label, detail, amount, Icon]) => <div key={label} className="flex min-w-0 items-center justify-between gap-[10px] border-l border-[#e4ebe6] px-[14px] py-[3px] max-[700px]:px-[9px] max-[700px]:first:border-l-0 max-[420px]:border-l-0 max-[420px]:border-t max-[420px]:border-[#e4ebe6] max-[420px]:px-0 max-[420px]:py-2"><dt className="grid min-w-0 grid-cols-[27px_minmax(0,1fr)] items-center text-[13px] font-[630] text-[#111827]"><span className="row-span-2 grid size-[23px] place-items-center rounded-[7px] bg-[#eaf2ec] text-[#4f6f59]"><Icon size={14}/></span><span className="col-start-2">{label}</span><small className="col-start-2 text-[11px] font-normal text-[#7a877e]">{detail}</small></dt><dd className="m-0 whitespace-nowrap text-[15px] font-[680] tabular-nums text-[#111827]">{money(amount, data.currency)}</dd></div>)}</dl></section>
-        <section className="grid grid-cols-[minmax(0,1.05fr)_minmax(290px,.95fr)] gap-[14px] max-[1100px]:grid-cols-1 max-[700px]:gap-[10px]">
-          <article className="min-w-0 rounded-[14px] border border-[#e1e8e3] bg-white p-[19px] shadow-[0_1px_3px_#173b2806] max-[700px]:p-[15px]"><div className="flex items-center justify-between gap-[15px]"><div><h2 className="m-0 text-[18px] font-bold tracking-[-.025em] text-[#111827]">Withdraw funds</h2><p className="mt-[5px] mb-0 text-[13px] leading-[1.5] text-[#758279]">Sent to your default {data.currency} payout destination through Bachs.</p></div></div>
-            <form id="wallet-withdraw-form" className="mt-4 grid gap-2" onSubmit={requestPayout}><label className="text-[13px] font-[640] text-[#111827]" htmlFor="wallet-withdraw-destination">Payout destination</label><WorkspaceSelect className="!min-h-[49px] !w-full !rounded-[9px] !border-[#dce5de] !bg-white !px-[14px] !py-[10px] !text-sm !font-[550] !text-[#111827] max-[767px]:!text-base max-[600px]:!min-h-11 max-[600px]:!text-sm" id="wallet-withdraw-destination" value={selectedDestination?.id ?? ''} onChange={event => { setDestinationId(event.target.value); setQuote(null); }} required><option value="">Choose a verified destination</option>{data.destinations.map(item => <option key={item.id} value={item.id} disabled={!item.verified}>{item.name} · {item.currency} · {readable(item.method)}{item.isDefault ? ' · Default' : ''}</option>)}</WorkspaceSelect><label className="text-[13px] font-[640] text-[#111827]" htmlFor="wallet-withdraw-amount">Amount to withdraw from {currency}</label><div className="flex h-[49px] items-center gap-[10px] rounded-[9px] border border-[#dce5de] bg-white px-3 text-[#65746a] transition-[border-color,box-shadow] focus-within:border-[#39815a] focus-within:shadow-[0_0_0_3px_#39815a1c]"><span className="text-[10px] font-extrabold tracking-[.04em]">{currency}</span><Input className="w-full min-w-0 appearance-none border-0 bg-transparent text-base font-[630] tabular-nums text-[#111827] outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:m-0 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [&::-webkit-outer-spin-button]:appearance-none disabled:text-[#89968e]" id="wallet-withdraw-amount" inputMode="decimal" min={minorToInput(1n, currency)} max={minorToInput(maxWithdrawMinor, currency)} step={1 / currencyScale(currency)} type="number" required value={amount} disabled={!isCurrentCurrency} onChange={event => { setAmount(event.target.value); setQuote(null); setNotice(''); }} placeholder="0"/><span className="text-[10px] font-extrabold tracking-[.04em]">{currency}</span></div><div className="mt-2 flex justify-between gap-[10px] text-xs text-[#78867d] max-[420px]:flex-wrap"><span>{quote ? `Quoted fee: ${quote.feeMinor === null ? 'Unavailable' : money(quote.feeMinor, quote.sourceCurrency)}` : data.payoutFeeMinor !== null ? `Payout fee: ${money(data.payoutFeeMinor, data.currency)}` : 'Payout fee unavailable'}</span><button className="inline-flex cursor-pointer items-center justify-center gap-[7px] border-0 bg-transparent p-0 text-xs font-bold text-[#286648] hover:text-[#064b37] disabled:cursor-not-allowed disabled:text-[#89948c]" type="button" disabled={!isCurrentCurrency || maxWithdrawMinor <= 0n} onClick={() => maxWithdrawMinor > 0n && setAmount(minorToInput(maxWithdrawMinor, currency))}>Use available balance</button></div>
-              {quote && <p className="my-[13px] rounded-[9px] border border-[#f0e2c4] bg-[#fffaf0] px-[11px] py-[10px] text-[13px] leading-[1.5] text-[#775a1e]" role="status">Review: send {money(quote.sourceAmountMinor, quote.sourceCurrency)}; recipient gets {money(quote.destinationAmountMinor, quote.destinationCurrency)}. Fee: {quote.feeMinor === null ? 'Unavailable' : money(quote.feeMinor, quote.sourceCurrency)}.{quote.sourceCurrency !== quote.destinationCurrency ? ` Rate: ${quote.exchangeRate ?? 'provider quote'}.` : ''}{quote.expiresAt ? ` Quote expires ${dateTime(quote.expiresAt)}.` : ''}</p>}
-              {withdrawReason && <p className="my-[13px] rounded-[9px] border border-[#f0e2c4] bg-[#fffaf0] px-[11px] py-[10px] text-[13px] leading-[1.5] text-[#775a1e]" role="status">{withdrawReason}{(!selectedDestination || !selectedDestination.verified) && <> <Link className="font-[650] text-[#15583d] underline decoration-1 underline-offset-2" href="/workspace/settings/payouts">Payout settings</Link></>}</p>}
-              <button className="mt-[15px] inline-flex min-h-[43px] cursor-pointer items-center justify-center gap-2 rounded-[9px] bg-[#07573d] px-[14px] text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#064731] disabled:cursor-not-allowed disabled:bg-[#e9eeea] disabled:text-[#89948c] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#77bd8c] motion-reduce:transition-none" type="submit" disabled={!isCurrentCurrency || Boolean(withdrawReason) || busy}>{busy ? 'Submitting…' : quote ? 'Confirm withdrawal' : 'Review withdrawal'}<ArrowUpRight size={16}/></button>
-            </form>
-            <p className="mt-[13px] mb-0 flex items-start gap-[7px] border-t border-[#edf0ed] pt-[10px] px-0 pb-0 text-xs leading-[1.45] text-[#76837a]"><Banknote className="mt-0.5 flex-none text-[#52715d]" size={15}/> You start each withdrawal. Bachs processes it to your selected destination; processing does not mean it has arrived.</p>
-          </article>
-          <article className="min-w-0 rounded-[14px] border border-[#e1e8e3] bg-white p-[19px] shadow-[0_1px_3px_#173b2806] max-[700px]:p-[15px]"><h2 className="mb-[3px] mt-0 text-lg font-bold tracking-[-.025em] text-[#111827]">Selected payout method</h2><div className="mt-3 flex items-center gap-[10px] rounded-[10px] border border-[#e7ece8] bg-[#fafcfb] p-[11px]"><span className="grid size-[35px] flex-none place-items-center rounded-[9px] bg-[#eaf3ed] text-[#286747]"><Landmark size={17}/></span><div className="grid min-w-0 flex-1 gap-[3px]"><small className="text-xs text-[#869188]">{selectedDestination ? `${selectedDestination.currency} destination` : 'Payout destination'}</small><strong className="overflow-hidden text-ellipsis whitespace-nowrap text-[13px] text-[#111827]">{selectedDestination ? `${selectedDestination.name} · ${selectedDestination.maskedDetails ?? selectedDestination.type}` : 'No approved destination selected'}</strong></div></div><div className="flex items-center justify-between border-t border-[#edf0ed] py-[11px] text-[13px] text-[#6f7c73]"><span className={`font-semibold ${selectedDestination?.verified ? 'text-[#287143]' : ''}`}>{selectedDestination?.verified ? 'Ready for payouts' : 'Review payout settings'}</span><Link className="inline-flex items-center gap-[5px] text-[13px] font-semibold text-[#346746]" href="/workspace/settings/payouts">Manage<ExternalLink size={13}/></Link></div><div className="flex items-center gap-2 border-t border-[#edf0ed] pt-[11px] text-[13px] text-[#77847b]"><ShieldCheck className="flex-none text-[#68786e]" size={16}/><span className="flex-1">Identity verification</span><strong className="text-xs font-semibold text-[#111827]">{readable(connectStatus)}</strong></div>{!selectedDestination && <p className="mb-0 mt-[10px] text-xs leading-[1.5] text-[#78867d]">A bank account may still be under review. Open payout settings to check its status or add a method.</p>}
-          </article>
-        </section>
-        {loading && !isCurrentData ? <section className="min-w-0 rounded-[14px] border border-[#e1e8e3] bg-white p-[19px] shadow-[0_1px_3px_#173b2806] max-[700px]:p-[15px] !p-[17px_19px] max-[420px]:!p-[14px]"><div className="flex items-center justify-between gap-3 border-b border-[#e9eeea] pb-3"><div><h2 className="m-0 text-[17px] font-bold tracking-[-.02em] text-[#111827]">Recent activity</h2><p className="mt-1 mb-0 text-xs text-[#78867d]">Latest ledger entries in {data.currency}.</p></div></div><p className="m-0 inline-flex items-center gap-2 p-[22px] text-[11px] text-[#78857c]" role="status"><RefreshCw size={15}/> Updating wallet activity…</p></section> : data.transactions.length > 0 ? <section className="min-w-0 rounded-[14px] border border-[#e1e8e3] bg-white p-[19px] shadow-[0_1px_3px_#173b2806] max-[700px]:p-[15px] !p-[17px_19px] max-[420px]:!p-[14px]"><div className="flex items-center justify-between gap-3 border-b border-[#e9eeea] pb-3"><div><h2 className="m-0 text-[17px] font-bold tracking-[-.02em] text-[#111827]">Recent activity</h2><p className="mt-1 mb-0 text-xs text-[#78867d]">Latest ledger entries in {data.currency}.</p></div><button className="inline-flex cursor-pointer items-center gap-1.5 bg-transparent text-[13px] font-[650] text-[#14543c] transition-colors duration-150 hover:text-[#0d3f2e] motion-reduce:transition-none" type="button" onClick={() => setActiveView('transactions')}>View transactions<ArrowUpRight size={14}/></button></div><div>{data.transactions.slice(0, 3).map(tx => { const tone = statusClass(tx.payoutStatus || tx.bucket); const debit = BigInt(tx.amountMinor) < 0n; return <article className="grid grid-cols-[34px_minmax(0,1fr)_auto] items-center gap-[11px] border-b border-[#edf1ee] py-[11px] last:border-0 max-[420px]:grid-cols-[30px_minmax(0,1fr)_auto] max-[420px]:gap-2" key={tx.id}><span className={`grid size-8 place-items-center rounded-[9px] ${tone === 'pending' ? 'bg-[#fff4dc] text-[#8a6518]' : tone === 'attention' ? 'bg-[#ffebe8] text-[#ae3127]' : 'bg-[#eaf3ed] text-[#246546]'}`}>{tx.type === 'payout_reservation' || tx.type === 'payout_paid' ? <ArrowUpRight size={15}/> : <ArrowDownLeft size={15}/>}</span><div className="grid min-w-0 gap-[3px]"><strong className="overflow-hidden text-ellipsis whitespace-nowrap text-[13px] font-[630] text-[#111827] max-[420px]:text-xs">{tx.context || transactionLabel(tx.type, tx.bucket)}</strong><small className="text-xs text-[#7b887f]">{transactionLabel(tx.type, tx.bucket)} · {dateTime(tx.createdAt)}</small></div><b className={`whitespace-nowrap text-[14px] font-[680] tabular-nums max-[420px]:text-xs ${debit ? 'text-[#9b3d35]' : 'text-[#176644]'}`}>{tx.type === 'refund' || tx.type === 'dispute' ? '—' : `${BigInt(tx.amountMinor) > 0n ? '+' : ''}${money(tx.amountMinor, data.currency)}`}</b></article>; })}</div></section> : <section className="min-w-0 rounded-[14px] border border-[#e1e8e3] bg-white p-[19px] shadow-[0_1px_3px_#173b2806] max-[700px]:p-[15px] !grid !justify-items-center !px-[18px] !py-9 text-center"><span className="grid size-[38px] place-items-center rounded-[11px] text-[#75847a]"><ArrowDownLeft size={19}/></span><strong className="mt-2 text-[15px] font-[680] text-[#111827]">No wallet activity yet</strong><p className="mb-0 mt-[5px] max-w-[440px] text-[13px] leading-[1.55] text-[#78867d]">Settled sales, holds, and withdrawals will appear here.</p></section>}
-        </section>}
-
-        {activeView === 'transactions' && <section className="min-w-0 rounded-[14px] border border-[#e1e8e3] bg-white p-[19px] shadow-[0_1px_3px_#173b2806] max-[700px]:p-[15px] overflow-hidden !p-0 [&_h2]:mt-1 [&_h2]:mb-0 [&_h2]:text-[18px] [&_h2]:font-bold [&_h2]:tracking-[-.025em] [&_h2]:text-[#111827] [&_p]:mt-[5px] [&_p]:mb-0 [&_p]:text-[13px] [&_p]:text-[#758279]" id="wallet-panel-transactions" role="tabpanel" aria-labelledby="wallet-tab-transactions" tabIndex={0}><div className="flex items-center justify-between px-[19px] pt-[18px] pb-[14px] max-[700px]:items-start max-[700px]:px-[13px] max-[700px]:pt-[15px] max-[700px]:pb-3"><div><span className="text-xs font-semibold tracking-[.025em] text-[#617168] uppercase">{data.currency} ledger</span><h2>Transactions</h2><p>Entries shown in {data.currency} for the selected period.</p></div><label className="w-[176px] flex-none max-[600px]:w-full"><span className="sr-only">Filter transactions by date</span><WorkspaceSelect className="!min-h-[42px] whitespace-nowrap !text-sm" menuClassName="workspace-select__content--wallet" hideCheckmark value={range} onChange={event => setRange(event.target.value as Range)}><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="all">All time</option></WorkspaceSelect></label></div>
-          {loading || !isCurrentData ? (
-            <p className={`m-0 inline-flex items-center gap-2 p-[22px] text-[11px] ${error ? 'text-[#98362e]' : 'text-[#78857c]'}`} role="status">
-              {error ? `Could not load ${currency} transactions for ${periodLabel(range)}. The last successful results were ${data.currency} for ${periodLabel(data.range as Range)}.` : <><RefreshCw size={15}/> Updating transactions…</>}
+          {notice && (
+            <p className="rounded-[9px] bg-[#e9f9ef] px-[14px] py-3 text-xs text-[#155b35]" role="status">
+              {notice}
             </p>
-          ) : data.transactions.length ? (
-            <>
-              <div className="max-w-full overflow-x-auto border-t border-[#e8eeea] [-webkit-overflow-scrolling:touch]">
-                <table className="w-full min-w-[800px] border-collapse text-left max-[767px]:block max-[700px]:min-w-0">
-                  <thead className="max-[767px]:hidden"><tr>
-                    {['Date', 'Transaction', 'Product / reference', 'Buyer paid', 'Creator sale', 'Platform fee', 'Net movement', 'Status'].map(label => <th className="border-b border-[#e9eeea] border-t border-t-[#edf0ed] bg-[#f7f9f7] px-3 py-[11px] text-[11px] font-[650] uppercase tracking-[.025em] whitespace-nowrap text-[#6e7c73]" key={label}>{label}</th>)}
-                  </tr></thead>
-                  <tbody className="max-[767px]:block max-[767px]:px-[13px] max-[767px]:py-[5px] max-[700px]:px-[13px] max-[700px]:py-1">
-                    {data.transactions.map(tx => {
-                      const neutral = tx.type === 'refund' || tx.type === 'dispute';
-                      const debit = !neutral && BigInt(tx.amountMinor) < 0n;
-                      const tone = statusClass(tx.payoutStatus || tx.bucket);
-                      return <tr className="last:[&>td]:border-0 max-[767px]:grid max-[767px]:grid-cols-2 max-[767px]:gap-x-3 max-[767px]:gap-y-[7px] max-[767px]:border-b max-[767px]:border-[#edf0ed] max-[767px]:px-[2px] max-[767px]:py-3 max-[700px]:gap-x-3 max-[700px]:gap-y-[9px] max-[700px]:border-[#e9eeea] max-[700px]:px-0 max-[700px]:py-[13px]" key={tx.id}>
-                        <td className="border-b border-[#f0f2f0] px-3 py-3 align-top text-[13px] text-[#111827] max-[767px]:block max-[767px]:w-full max-[767px]:border-0 max-[700px]:min-w-0 max-[700px]:p-0 max-[700px]:text-xs max-[700px]:[overflow-wrap:anywhere] before:hidden max-[767px]:before:mb-[3px] max-[767px]:before:block max-[767px]:before:text-[9px] max-[767px]:before:font-[650] max-[767px]:before:text-[#89958c] max-[767px]:before:content-[attr(data-label)] max-[700px]:before:mb-1 max-[700px]:before:text-[10px] max-[700px]:before:text-[#78867d]" data-label="Date">{dateTime(tx.createdAt)}</td>
-                        <td className="border-b border-[#f0f2f0] px-3 py-3 align-top text-[13px] text-[#111827] max-[767px]:block max-[767px]:w-full max-[767px]:border-0 max-[700px]:min-w-0 max-[700px]:p-0 max-[700px]:text-xs max-[700px]:[overflow-wrap:anywhere] before:hidden max-[767px]:before:mb-[3px] max-[767px]:before:block max-[767px]:before:text-[9px] max-[767px]:before:font-[650] max-[767px]:before:text-[#89958c] max-[767px]:before:content-[attr(data-label)] max-[700px]:before:mb-1 max-[700px]:before:text-[10px] max-[700px]:before:text-[#78867d] [&>strong]:block [&>strong]:text-[11px] [&>strong]:font-semibold [&>strong]:text-[#111827] [&>small]:mt-[3px] [&>small]:block [&>small]:text-xs [&>small]:text-[#78867d] max-[700px]:[&>strong]:text-[10px] max-[700px]:[&>small]:text-[9px] max-[700px]:[&>small]:text-[#8a958d]" data-label="Transaction"><strong>{transactionLabel(tx.type, tx.bucket)}</strong><small>{tx.reference}</small></td>
-                        <td className="border-b border-[#f0f2f0] px-3 py-3 align-top text-[13px] text-[#111827] max-[767px]:block max-[767px]:w-full max-[767px]:border-0 max-[700px]:min-w-0 max-[700px]:p-0 max-[700px]:text-xs max-[700px]:[overflow-wrap:anywhere] before:hidden max-[767px]:before:mb-[3px] max-[767px]:before:block max-[767px]:before:text-[9px] max-[767px]:before:font-[650] max-[767px]:before:text-[#89958c] max-[767px]:before:content-[attr(data-label)] max-[700px]:before:mb-1 max-[700px]:before:text-[10px] max-[700px]:before:text-[#78867d] [&>span]:block [&>span]:max-w-[185px] [&>span]:overflow-hidden [&>span]:text-ellipsis [&>span]:whitespace-nowrap [&>small]:mt-[3px] [&>small]:block [&>small]:text-xs [&>small]:text-[#78867d] max-[700px]:[&>span]:max-w-full max-[700px]:[&>small]:text-[9px] max-[700px]:[&>small]:text-[#8a958d]" data-label="Product / reference"><span>{tx.context}</span>{tx.providerReference && <small>Provider ref: {tx.providerReference}</small>}</td>
-                        <td className="border-b border-[#f0f2f0] px-3 py-3 align-top text-[13px] text-[#111827] max-[767px]:block max-[767px]:w-full max-[767px]:border-0 max-[700px]:min-w-0 max-[700px]:p-0 max-[700px]:text-xs max-[700px]:[overflow-wrap:anywhere] before:hidden max-[767px]:before:mb-[3px] max-[767px]:before:block max-[767px]:before:text-[9px] max-[767px]:before:font-[650] max-[767px]:before:text-[#89958c] max-[767px]:before:content-[attr(data-label)] max-[700px]:before:mb-1 max-[700px]:before:text-[10px] max-[700px]:before:text-[#78867d]" data-label="Buyer paid">{tx.buyerPaidAmountMinor ? money(tx.buyerPaidAmountMinor, tx.buyerPaidCurrency || data.currency) : '—'}</td>
-                        <td className="border-b border-[#f0f2f0] px-3 py-3 align-top text-[13px] text-[#111827] max-[767px]:block max-[767px]:w-full max-[767px]:border-0 max-[700px]:min-w-0 max-[700px]:p-0 max-[700px]:text-xs max-[700px]:[overflow-wrap:anywhere] before:hidden max-[767px]:before:mb-[3px] max-[767px]:before:block max-[767px]:before:text-[9px] max-[767px]:before:font-[650] max-[767px]:before:text-[#89958c] max-[767px]:before:content-[attr(data-label)] max-[700px]:before:mb-1 max-[700px]:before:text-[10px] max-[700px]:before:text-[#78867d]" data-label="Creator sale">{tx.orderGrossMinor ? money(tx.orderGrossMinor, data.currency) : '—'}</td>
-                        <td className="border-b border-[#f0f2f0] px-3 py-3 align-top text-[13px] text-[#111827] max-[767px]:block max-[767px]:w-full max-[767px]:border-0 max-[767px]:text-right max-[700px]:min-w-0 max-[700px]:border-0 max-[700px]:p-0 max-[700px]:text-left max-[700px]:text-xs max-[700px]:[overflow-wrap:anywhere] before:hidden max-[767px]:before:mb-[3px] max-[767px]:before:block max-[767px]:before:text-[9px] max-[767px]:before:font-[650] max-[767px]:before:text-[#89958c] max-[767px]:before:content-[attr(data-label)] max-[700px]:before:mb-1 max-[700px]:before:text-[10px] max-[700px]:before:text-[#78867d]" data-label="Platform fee">{tx.feesMinor ? money(tx.feesMinor, data.currency) : '—'}</td>
-                        <td className={`border-b border-[#f0f2f0] px-3 py-3 align-top text-[13px] font-semibold max-[767px]:block max-[767px]:w-full max-[767px]:border-0 max-[700px]:min-w-0 max-[700px]:p-0 max-[700px]:text-xs max-[700px]:[overflow-wrap:anywhere] before:hidden max-[767px]:before:mb-[3px] max-[767px]:before:block max-[767px]:before:text-[9px] max-[767px]:before:font-[650] max-[767px]:before:text-[#89958c] max-[767px]:before:content-[attr(data-label)] max-[700px]:before:mb-1 max-[700px]:before:text-[10px] max-[700px]:before:text-[#78867d] ${neutral ? 'text-[#68766d]' : debit ? 'text-[#9b3d35]' : 'text-[#176644]'}`} data-label="Net movement">{neutral ? 'No balance change' : `${BigInt(tx.amountMinor) > 0n ? '+' : ''}${money(tx.amountMinor, data.currency)}`}</td>
-                        <td className="border-b border-[#f0f2f0] px-3 py-3 align-top text-[13px] text-[#111827] max-[767px]:block max-[767px]:w-full max-[767px]:border-0 max-[700px]:min-w-0 max-[700px]:p-0 max-[700px]:text-xs max-[700px]:[overflow-wrap:anywhere] before:hidden max-[767px]:before:mb-[3px] max-[767px]:before:block max-[767px]:before:text-[9px] max-[767px]:before:font-[650] max-[767px]:before:text-[#89958c] max-[767px]:before:content-[attr(data-label)] max-[700px]:before:mb-1 max-[700px]:before:text-[10px] max-[700px]:before:text-[#78867d]" data-label="Status"><span className={`inline-flex whitespace-nowrap rounded px-[7px] py-1 text-[9px] font-semibold ${tone === 'success' ? 'bg-[#e8f4eb] text-[#21663e]' : tone === 'pending' ? 'bg-[#fff5e2] text-[#88601d]' : tone === 'attention' ? 'bg-[#fff0ed] text-[#a43d34]' : 'bg-[#f1f3f1] text-[#68766d]'}`}>{readable(tx.payoutStatus || tx.bucket)}</span></td>
-                      </tr>;
-                    })}
-                  </tbody>
-                </table>
+          )}
+          {error && (
+            <div
+              className="flex items-center gap-[13px] rounded-[13px] border border-[#f0d9d4] bg-[#fff9f8] p-[18px] text-[#a9493d]"
+              role="alert"
+            >
+              <CircleHelp size={19} />
+              <div className="flex-1">
+                <strong className="text-xs">Wallet needs attention</strong>
+                <p className="mt-1 mb-0 text-[11px] leading-[1.5]">{error}</p>
               </div>
-              <p className="m-0 border-t border-[#edf0ed] px-[19px] py-[10px] text-xs text-[#89948c]">Showing {data.transactions.length === 100 ? 'the latest 100' : data.transactions.length} entries.</p>
-            </>
-          ) : <div className="grid justify-items-center px-[18px] py-7 text-center"><span className="grid place-items-center text-[#75847a]"><ArrowDownLeft size={19}/></span><strong className="mt-2 text-xs font-semibold text-[#111827]">{data.hasEarnings ? 'No activity in this period' : 'No earnings yet'}</strong><p className="mb-0 mt-[5px] max-w-[440px] text-[10px] leading-[1.55] text-[#78867d]">{data.hasEarnings ? 'Choose a longer date range to see earlier transactions.' : 'Paid sales and balance updates will appear here.'}</p></div>}
-        </section>}
+              <button
+                className="inline-flex min-h-[38px] cursor-pointer items-center justify-center gap-[7px] whitespace-nowrap rounded-lg border border-[#edd3ce] bg-[var(--ui-color-surface)] px-[13px] text-[11px] font-semibold text-[#9e463a] hover:border-[#d9aaa2] hover:bg-[#fff4f2] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#e8b6ad]"
+                type="button"
+                onClick={() => {
+                  setLoading(true);
+                  setError('');
+                  setRetryToken(value => value + 1);
+                }}
+              >
+                Retry
+              </button>
+            </div>
+          )}
 
-        {activeView === 'methods' && <section className="min-w-0 rounded-[14px] border border-[#e1e8e3] bg-white p-[19px] shadow-[0_1px_3px_#173b2806] max-[700px]:p-[15px]" id="wallet-panel-methods" role="tabpanel" aria-labelledby="wallet-tab-methods" tabIndex={0}><div className="flex items-center justify-between gap-[15px] [&_h2]:m-0 [&_h2]:text-[18px] [&_h2]:font-bold [&_h2]:tracking-[-.025em] [&_h2]:text-[#111827] [&_p]:mt-[5px] [&_p]:mb-0 [&_p]:text-[13px] [&_p]:text-[#758279] items-start"><div><span className="text-xs font-semibold tracking-[.025em] text-[#617168] uppercase">Withdrawal destination</span><h2>Payout methods</h2><p>Manage destinations and check verification in your payout settings.</p></div><Landmark className="text-[#526e5d]" size={20}/></div>{selectedDestination ? <article className="mt-[17px] flex items-center gap-3 rounded-[11px] border border-[#e4ebe6] bg-[#fafcfb] p-[14px] max-[700px]:items-start max-[700px]:flex-wrap"><span className="grid size-[35px] flex-none place-items-center rounded-[9px] bg-[#eaf3ed] text-[#286747]"><Landmark size={18}/></span><div className="grid min-w-0 flex-1 gap-[3px]"><strong className="text-sm font-[650] text-[#111827]">{selectedDestination.name}</strong><small className="text-[13px] text-[#78867d]">{selectedDestination.maskedDetails} · {selectedDestination.currency}</small></div><span className="inline-flex items-center gap-[5px] text-[13px] font-[650] text-[#176644] max-[700px]:ml-[47px]"><CheckCircle2 size={15}/> Approved</span></article> : <div className="mt-[17px] flex items-center gap-3 rounded-[11px] border border-[#e4ebe6] bg-[#fafcfb] p-[14px]"><span className="grid size-9 flex-none place-items-center rounded-[9px] bg-[#eaf3ed] text-[#286747]"><Landmark size={19}/></span><div className="min-w-0"><strong className="text-sm font-[650] text-[#111827]">No approved default destination</strong><p className="mt-1 mb-0 text-[13px] text-[#78867d]">There may be a destination under review. Open payout settings to check its status or add a bank account.</p></div></div>}<dl className="mt-[14px] mb-0 grid grid-cols-[repeat(3,minmax(0,1fr))] gap-[10px] max-[700px]:grid-cols-1">{([['Identity verification', readable(data.kycStatus)], ['Payout account', readable(data.connect?.payoutsStatus ?? 'unavailable')], ['International payouts', data.connect?.internationalPayouts ? 'Enabled' : 'Not enabled'], ['Transfers', readable(data.connect?.transfersStatus ?? 'unavailable')]] as const).map(([label, value]) => <div className="min-w-0 rounded-[9px] border border-[#e8eeea] bg-[#fbfcfb] p-[11px]" key={label}><dt className="text-xs text-[#78867d]">{label}</dt><dd className="mt-1 mb-0 break-words text-[13px] font-[650] text-[#111827]">{value}</dd></div>)}</dl><Link className="mt-[15px] inline-flex items-center gap-[7px] text-[13px] font-[650] text-[#14543c] transition-colors duration-150 motion-reduce:transition-none" href="/workspace/settings/payouts">Manage payout settings<ArrowUpRight size={15}/></Link></section>}
-      </>}
-    </div>
-  </div></main>;
+          {loading && !data ? (
+            <WalletSkeleton />
+          ) : (
+            data && (
+              <>
+                {!connectReady && connectStatus !== 'pending_review' && (
+                  <div
+                    className={`flex min-w-0 items-center gap-3 rounded-xl border p-[13px_15px] max-[767px]:!items-start max-[767px]:!flex-wrap ${!data.hasEarnings ? 'border-[#d8e8dd] bg-[#f5faf6]' : 'border-[#ecdcb8] bg-[#fffaf0]'}`}
+                  >
+                    <span
+                      className={`grid size-[35px] flex-none place-items-center rounded-[10px] ${!data.hasEarnings ? 'bg-[#e4f1e8] text-[#176044]' : 'bg-[#f8edcf] text-[#927238]'}`}
+                    >
+                      <ShieldCheck size={18} />
+                    </span>
+                    <div className="min-w-0 flex-1 max-[767px]:min-w-[calc(100%_-_50px)]">
+                      <strong className={`text-sm font-[680] ${!data.hasEarnings ? 'text-[#214b36]' : 'text-[#594921]'}`}>
+                        {connectStatus === 'rejected'
+                          ? 'Verification needs attention'
+                          : data.hasEarnings
+                            ? 'Verify your identity to withdraw'
+                            : 'Get ready for your first payout'}
+                      </strong>
+                      <p className={`mt-1 mb-0 text-[13px] leading-[1.45] ${!data.hasEarnings ? 'text-[#4b5563]' : 'text-[#82734e]'}`}>
+                        {connectStatus === 'rejected'
+                          ? 'Review your details with Bachs to continue setting up payouts.'
+                          : data.hasEarnings
+                            ? 'Complete Bachs’ secure verification. Onselli receives your status, not your identity documents.'
+                            : 'Complete identity verification with Bachs now. Withdrawals become available after your first successful sale.'}
+                      </p>
+                    </div>
+                    <button
+                      className={`min-h-[39px] cursor-pointer rounded-lg border px-[14px] text-[13px] font-[650] ${!data.hasEarnings ? 'border-[#0b6648] bg-[#0b6648] text-white hover:border-[#07543b] hover:bg-[#07543b]' : 'border-[#d9ad54] bg-white text-[#694b0e]'}`}
+                      type="button"
+                      onClick={() => void startVerification()}
+                      disabled={connectBusy}
+                    >
+                      {connectBusy
+                        ? 'Opening…'
+                        : connectStatus === 'rejected'
+                          ? 'Review details'
+                          : data.hasEarnings
+                            ? 'Verify now'
+                            : 'Start verification'}
+                    </button>
+                  </div>
+                )}
+
+                {!connectReady && connectStatus === 'pending_review' && (
+                  <div className="flex min-w-0 items-center gap-3 rounded-xl border border-[#d5e8d9] bg-[#f4faf5] p-[13px_15px] max-[767px]:!items-start max-[767px]:!flex-wrap">
+                    <span className="grid size-[35px] flex-none place-items-center rounded-[10px] bg-[#f8edcf] text-[#927238]">
+                      <ShieldCheck size={18} />
+                    </span>
+                    <div className="min-w-0 flex-1 max-[767px]:min-w-[calc(100%_-_50px)]">
+                      <strong className="text-sm font-[680] text-[#594921]">Verification is under review</strong>
+                      <p className="mt-1 mb-0 text-[13px] leading-[1.45] text-[#82734e]">
+                        Bachs will update this page when the review is complete. Withdrawals become available after your first
+                        successful sale and verification approval.
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                <div className="flex items-center justify-between gap-[18px] max-[700px]:items-start max-[700px]:flex-col max-[700px]:gap-[10px]">
+                  <div className="grid gap-[3px]">
+                    <span className="text-[15px] font-[680] tracking-[-.01em] text-[#111827]">Wallet balance</span>
+                    <p className="m-0 text-[13px] text-[#6b7280]">
+                      Current ledger balances in {data.currency}. Each currency is kept separate.
+                    </p>
+                  </div>
+                  <div className="grid justify-items-end gap-1.5 max-[700px]:justify-items-start">
+                    <div
+                      className="inline-flex flex-none gap-[3px] rounded-[10px] border border-[#e0e8e2] bg-[#f4f7f4] p-[3px]"
+                      role="group"
+                      aria-label="Balance currency"
+                    >
+                      {data.currencies.map(code => (
+                        <button
+                          type="button"
+                          key={code}
+                          aria-pressed={currency === code}
+                          className={`min-h-[34px] cursor-pointer rounded-[7px] border-0 bg-transparent px-[13px] text-[13px] font-semibold text-[#4b5563] transition-[color,background-color,box-shadow] duration-150 ${currency === code ? 'bg-white text-[#144b37] shadow-[0_1px_3px_#173b2815]' : ''}`}
+                          onClick={() => {
+                            setAmount('');
+                            setQuote(null);
+                            setCurrency(code);
+                          }}
+                        >
+                          {code}
+                        </button>
+                      ))}
+                    </div>
+                    {loading && !isCurrentCurrency && (
+                      <span className="inline-flex items-center gap-1.5 text-xs leading-[1.3] text-[#4b5563]" role="status">
+                        <i className="size-[13px] animate-[wallet-inline-spin_.75s_linear_infinite] rounded-full border-2 border-[#dbe7de] border-t-[#28704e] motion-reduce:animate-none" />
+                        Updating to {currency}; still showing {data.currency}
+                      </span>
+                    )}
+                    {error && !isCurrentCurrency && (
+                      <span className="text-xs leading-[1.3] text-[#9d3027]" role="status">
+                        Showing {data.currency}; {currency} balances could not be loaded.
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <section
+                  className="grid grid-cols-3 gap-3 max-[700px]:grid-cols-2 max-[700px]:gap-2 max-[420px]:grid-cols-1"
+                  aria-label={`Wallet balances in ${data.currency}`}
+                >
+                  <BalanceCard
+                    label="Available to withdraw"
+                    value={money(data.balances.available, data.currency)}
+                    detail="Settled funds, subject to withdrawal eligibility"
+                  />
+                  <BalanceCard
+                    label="Pending"
+                    value={money(data.balances.pending, data.currency)}
+                    detail="Funds awaiting settlement"
+                  />
+                  <BalanceCard
+                    label="Paid out"
+                    value={money(data.paidOutMinor, data.currency)}
+                    detail="Total sent to payout destinations"
+                  />
+                </section>
+
+                {(BigInt(data.balances.reserved) > 0n || BigInt(data.balances.held) > 0n) && (
+                  <section
+                    className="grid grid-cols-[minmax(190px,.7fr)_minmax(0,1.3fr)] items-center gap-[18px] rounded-xl border border-[#e2e9e4] bg-[#f9fbf9] p-[14px_16px] max-[700px]:grid-cols-1 max-[700px]:gap-[10px]"
+                    aria-labelledby="wallet-breakdown-title"
+                  >
+                    <div>
+                      <h2 id="wallet-breakdown-title" className="m-0 text-sm font-[680] tracking-[-.01em] text-[#111827]">
+                        Pending clearance
+                      </h2>
+                      <p className="mt-[3px] mb-0 text-xs text-[#6b7280]">Funds currently processing or clearing.</p>
+                    </div>
+                    <dl className="m-0 grid grid-cols-2 gap-0 max-[420px]:grid-cols-1">
+                      {(
+                        [
+                          ...(BigInt(data.balances.reserved) > 0n
+                            ? [['Processing payout', 'Withdrawal in progress', data.balances.reserved, LockKeyhole] as const]
+                            : []),
+                          ...(BigInt(data.balances.held) > 0n
+                            ? [['Clearing', 'Scheduled settlement hold', data.balances.held, ShieldAlert] as const]
+                            : []),
+                        ]
+                      ).map(([label, detail, entryAmount, Icon]) => (
+                        <div
+                          key={label}
+                          className="flex min-w-0 items-center justify-between gap-[10px] border-l border-[#e4ebe6] px-[14px] py-[3px] max-[700px]:px-[9px] max-[700px]:first:border-l-0 max-[420px]:border-l-0 max-[420px]:border-t max-[420px]:border-[#e4ebe6] max-[420px]:px-0 max-[420px]:py-2"
+                        >
+                          <dt className="grid min-w-0 grid-cols-[27px_minmax(0,1fr)] items-center text-[13px] font-[630] text-[#111827]">
+                            <span className="row-span-2 grid size-[23px] place-items-center rounded-[7px] bg-[#eaf2ec] text-[#4f6f59]">
+                              <Icon size={14} />
+                            </span>
+                            <span className="col-start-2">{label}</span>
+                            <small className="col-start-2 text-[11px] font-normal text-[#6b7280]">{detail}</small>
+                          </dt>
+                          <dd className="m-0 whitespace-nowrap text-[15px] font-[680] tabular-nums text-[#111827]">
+                            {money(entryAmount, data.currency)}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </section>
+                )}
+
+                {failedPayout && (
+                  <div
+                    className="flex items-center gap-3 rounded-xl border border-[#f0cbc6] bg-[#fff6f5] px-[15px] py-[13px] max-[700px]:items-start max-[700px]:flex-wrap"
+                    role="status"
+                  >
+                    <span className="grid size-[34px] flex-none place-items-center rounded-full bg-[#ffebe8] text-[#b42318]">
+                      <ShieldAlert size={17} />
+                    </span>
+                    <div className="min-w-0 flex-1 max-[700px]:basis-[calc(100%_-_48px)]">
+                      <strong className="text-sm font-[680] text-[#8f2119]">Latest payout failed</strong>
+                      <p className="mt-[3px] mb-0 break-words text-[13px] text-[#88534d]">
+                        {money(
+                          (BigInt(failedPayout.source_amount_minor) + BigInt(failedPayout.fee_minor)).toString(),
+                          failedPayout.source_currency,
+                        )}{' '}
+                        was returned to your available balance, including the payout fee.{' '}
+                        {failedPayout.failure_reason ||
+                          failedPayout.decision_reason ||
+                          'Review your payout method before submitting another withdrawal.'}
+                      </p>
+                    </div>
+                    <Link
+                      className="inline-flex flex-none items-center gap-1.5 text-[13px] font-[650] text-[#8f2119] max-[700px]:ml-[46px]"
+                      href="/workspace/settings/payouts"
+                    >
+                      Review payout method
+                      <ExternalLink size={14} />
+                    </Link>
+                  </div>
+                )}
+
+                {data.payouts.length > 0 ? (
+                  <section
+                    className="min-w-0 rounded-[14px] border border-[#e1e8e3] bg-white p-[17px_19px] shadow-[0_1px_3px_#173b2806] max-[420px]:p-[14px]"
+                    aria-labelledby="wallet-payout-history-title"
+                  >
+                    <div className="flex items-center justify-between gap-3 border-b border-[#e9eeea] pb-3">
+                      <div>
+                        <h2 className="m-0 text-[17px] font-bold tracking-[-.02em] text-[#111827]" id="wallet-payout-history-title">
+                          Payout history
+                        </h2>
+                        <p className="mt-1 mb-0 text-xs text-[#6b7280]">Withdrawals and settlement statuses in {data.currency}.</p>
+                      </div>
+                      <Link
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#14543c] hover:text-[#0d3f2e]"
+                        href="/workspace/settings/payouts"
+                      >
+                        Manage payout methods
+                        <ExternalLink size={13} />
+                      </Link>
+                    </div>
+                    <div>
+                      {data.payouts.map(payout => {
+                        const tone = statusClass(payout.status);
+                        return (
+                          <article
+                            className="grid grid-cols-[34px_minmax(0,1fr)_auto] items-center gap-[11px] border-b border-[#edf1ee] py-[11px] last:border-0 max-[420px]:grid-cols-[30px_minmax(0,1fr)_auto] max-[420px]:gap-2"
+                            key={payout.id}
+                          >
+                            <span
+                              className={`grid size-8 place-items-center rounded-[9px] ${tone === 'pending' ? 'bg-[#fff4dc] text-[#8a6518]' : tone === 'attention' ? 'bg-[#ffebe8] text-[#ae3127]' : 'bg-[#eaf3ed] text-[#246546]'}`}
+                            >
+                              <ArrowUpRight size={15} />
+                            </span>
+                            <div className="grid min-w-0 gap-[3px]">
+                              <strong className="overflow-hidden text-ellipsis whitespace-nowrap text-[13px] font-[630] text-[#111827] max-[420px]:text-xs">
+                                {money(payout.amount_minor, payout.currency)} to{' '}
+                                {payout.bank_snapshot?.destinationName ?? 'saved payout destination'}
+                              </strong>
+                              <small className="text-xs text-[#6b7280]">
+                                {payout.bank_snapshot?.maskedDetails ?? 'destination'} · fee{' '}
+                                {money(payout.fee_minor, payout.source_currency)} · {dateTime(payout.requested_at)}
+                              </small>
+                              {(payout.failure_reason || payout.decision_reason) && (
+                                <small className="text-xs text-[#9b3d35]">
+                                  {payout.failure_reason || payout.decision_reason}
+                                </small>
+                              )}
+                            </div>
+                            <b
+                              className={`whitespace-nowrap rounded px-[7px] py-1 text-[9px] font-semibold ${tone === 'success' ? 'bg-[#e8f4eb] text-[#21663e]' : tone === 'pending' ? 'bg-[#fff5e2] text-[#88601d]' : tone === 'attention' ? 'bg-[#fff0ed] text-[#a43d34]' : 'bg-[#f1f3f1] text-[#4b5563]'}`}
+                            >
+                              {readable(payout.status)}
+                            </b>
+                          </article>
+                        );
+                      })}
+                    </div>
+                  </section>
+                ) : (
+                  <section className="grid min-w-0 justify-items-center rounded-[14px] border border-[#e1e8e3] bg-white px-[18px] py-9 text-center shadow-[0_1px_3px_#173b2806]">
+                    <span className="grid size-[38px] place-items-center rounded-[11px] bg-[#f4f7f4] text-[#6b7280]">
+                      <ArrowUpRight size={19} />
+                    </span>
+                    <strong className="mt-2.5 text-[15px] font-[680] text-[#111827]">No payouts yet</strong>
+                    <p className="mb-0 mt-[5px] max-w-[440px] text-[13px] leading-[1.55] text-[#6b7280]">
+                      Your withdrawals and settlement statuses will appear here once you withdraw funds.
+                    </p>
+                  </section>
+                )}
+              </>
+            )
+          )}
+        </div>
+      </div>
+
+      <Dialog
+        open={modalOpen}
+        onOpenChange={open => {
+          setModalOpen(open);
+          if (!open) {
+            setModalError('');
+            setQuote(null);
+          }
+        }}
+        title="Withdraw funds"
+        className="p-0"
+      >
+        <div className="flex items-start justify-between gap-4 border-b border-[#edf0ed] px-5 py-4">
+          <div>
+            <h2 className="m-0 text-[17px] font-bold tracking-[-.02em] text-[#111827]">Withdraw funds</h2>
+            <p className="mt-1 mb-0 text-xs text-[#6b7280]">
+              {verifiedDestinations.length > 0
+                ? `Choose a verified payout method to withdraw from your ${currency} balance via Bachs.`
+                : 'A verified payout method is required before you can withdraw.'}
+            </p>
+          </div>
+          <button
+            type="button"
+            aria-label="Close withdrawal modal"
+            onClick={() => setModalOpen(false)}
+            className="grid size-8 flex-none cursor-pointer place-items-center rounded-lg border-0 bg-transparent text-[#6b7280] hover:bg-[#f4f7f4] hover:text-[#111827]"
+          >
+            <X size={16} />
+          </button>
+        </div>
+
+        {!data || verifiedDestinations.length === 0 ? (
+          <div className="grid gap-4 p-5">
+            <div className="flex items-start gap-3 rounded-xl border border-[#e2e9e4] bg-[#f9fbf9] p-4">
+              <span className="grid size-9 flex-none place-items-center rounded-[10px] bg-[#eaf3ed] text-[#286747]">
+                <Landmark size={18} />
+              </span>
+              <div className="grid gap-1">
+                <strong className="text-sm font-[680] text-[#111827]">
+                  {(data?.destinations.length ?? 0) > 0
+                    ? 'Your payout method is pending verification'
+                    : 'No payout method added yet'}
+                </strong>
+                <p className="m-0 text-xs leading-[1.55] text-[#6b7280]">
+                  {(data?.destinations.length ?? 0) > 0
+                    ? 'Bachs is still verifying your saved destination. Open Payout settings to check its status or add another method.'
+                    : 'Add a bank account, mobile money wallet, or crypto wallet in Payout settings to receive withdrawals.'}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center justify-end gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => setModalOpen(false)}
+                className="inline-flex min-h-[40px] cursor-pointer items-center justify-center rounded-lg border border-[#dce5de] bg-white px-4 text-xs font-semibold text-[#374151] hover:bg-[#f4f7f4]"
+              >
+                Cancel
+              </button>
+              <Link
+                href="/workspace/settings/payouts"
+                onClick={() => setModalOpen(false)}
+                className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg bg-[#07573d] px-4 text-xs font-semibold text-white hover:bg-[#064731]"
+              >
+                Add a payout method
+                <ArrowUpRight size={15} />
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <form className="grid gap-3.5 p-5" onSubmit={requestPayout}>
+            <div className="grid gap-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <label className="text-[13px] font-[640] text-[#111827]" htmlFor="modal-withdraw-destination">
+                  Payout method
+                </label>
+                <Link
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#14543c] hover:underline"
+                  href="/workspace/settings/payouts"
+                  onClick={() => setModalOpen(false)}
+                >
+                  Manage in settings
+                  <ExternalLink size={12} />
+                </Link>
+              </div>
+              <WorkspaceSelect
+                className="!min-h-[46px] !w-full !rounded-[9px] !border-[#dce5de] !bg-white !px-3.5 !py-2.5 !text-sm !font-[550] !text-[#111827]"
+                id="modal-withdraw-destination"
+                value={selectedDestination?.id ?? ''}
+                onChange={event => {
+                  setDestinationId(event.target.value);
+                  setQuote(null);
+                  setModalError('');
+                }}
+                required
+              >
+                <option value="">Choose a verified payout method</option>
+                {data.destinations.map(item => (
+                  <option key={item.id} value={item.id} disabled={!item.verified}>
+                    {item.name} · {item.currency} · {readable(item.method)}
+                    {item.isDefault ? ' · Default' : ''}
+                    {!item.verified ? ' (Pending verification)' : ''}
+                  </option>
+                ))}
+              </WorkspaceSelect>
+            </div>
+
+            <div className="grid gap-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <label className="text-[13px] font-[640] text-[#111827]" htmlFor="modal-withdraw-amount">
+                  Amount to withdraw ({currency})
+                </label>
+                <span className="text-xs text-[#6b7280]">Available: {money(availableMinor.toString(), currency)}</span>
+              </div>
+              <div className="flex h-[46px] items-center gap-[10px] rounded-[9px] border border-[#dce5de] bg-white px-3 text-[#4b5563] transition-[border-color,box-shadow] focus-within:border-[#39815a] focus-within:shadow-[0_0_0_3px_#39815a1c]">
+                <span className="text-[10px] font-extrabold tracking-[.04em]">{currency}</span>
+                <Input
+                  className="w-full min-w-0 appearance-none border-0 bg-transparent text-base font-[630] tabular-nums text-[#111827] outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:m-0 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [&::-webkit-outer-spin-button]:appearance-none disabled:text-[#6b7280]"
+                  id="modal-withdraw-amount"
+                  inputMode="decimal"
+                  min={minorToInput(1n, currency)}
+                  max={maxWithdrawMinor > 0n ? minorToInput(maxWithdrawMinor, currency) : undefined}
+                  step={1 / currencyScale(currency)}
+                  type="number"
+                  required
+                  value={amount}
+                  disabled={!isCurrentCurrency}
+                  onChange={event => {
+                    setAmount(event.target.value);
+                    setQuote(null);
+                    setModalError('');
+                  }}
+                  placeholder="0"
+                />
+                <span className="text-[10px] font-extrabold tracking-[.04em]">{currency}</span>
+              </div>
+              <div className="flex items-center justify-between gap-2 text-xs text-[#6b7280]">
+                <span>
+                  {quote
+                    ? `Quoted fee: ${quote.feeMinor === null ? 'Unavailable' : money(quote.feeMinor, quote.sourceCurrency)}`
+                    : data.payoutFeeMinor !== null
+                      ? `Payout fee: ${money(data.payoutFeeMinor, data.currency)}`
+                      : 'Fee calculated at review'}
+                </span>
+                <button
+                  className="inline-flex cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-xs font-bold text-[#286648] hover:text-[#064b37] disabled:cursor-not-allowed disabled:text-[#6b7280]"
+                  type="button"
+                  disabled={!isCurrentCurrency || maxWithdrawMinor <= 0n}
+                  onClick={() => maxWithdrawMinor > 0n && setAmount(minorToInput(maxWithdrawMinor, currency))}
+                >
+                  Use available balance
+                </button>
+              </div>
+            </div>
+
+            {quote && (
+              <p
+                className="m-0 rounded-[9px] border border-[#cde4d4] bg-[#f4faf6] px-3 py-2.5 text-xs leading-[1.55] text-[#174d35]"
+                role="status"
+              >
+                Review: send <strong>{money(quote.sourceAmountMinor, quote.sourceCurrency)}</strong>; recipient gets{' '}
+                <strong>{money(quote.destinationAmountMinor, quote.destinationCurrency)}</strong>. Fee:{' '}
+                {quote.feeMinor === null ? 'Unavailable' : money(quote.feeMinor, quote.sourceCurrency)}.
+                {quote.sourceCurrency !== quote.destinationCurrency
+                  ? ` Rate: ${quote.exchangeRate ?? 'provider quote'}.`
+                  : ''}
+                {quote.expiresAt ? ` Quote expires ${dateTime(quote.expiresAt)}.` : ''}
+              </p>
+            )}
+
+            {withdrawReason && (
+              <p
+                className="m-0 rounded-[9px] border border-[#f0e2c4] bg-[#fffaf0] px-3 py-2.5 text-xs leading-[1.5] text-[#775a1e]"
+                role="status"
+              >
+                {withdrawReason}{' '}
+                {(!connectReady || !selectedDestination || !selectedDestination.verified) && (
+                  <Link
+                    className="font-[650] text-[#15583d] underline decoration-1 underline-offset-2"
+                    href="/workspace/settings/payouts"
+                    onClick={() => setModalOpen(false)}
+                  >
+                    Open Payout settings
+                  </Link>
+                )}
+              </p>
+            )}
+
+            {modalError && (
+              <p className="m-0 rounded-[9px] bg-[#fff0ef] px-3 py-2.5 text-xs text-[#a1261e]" role="alert">
+                {modalError}
+              </p>
+            )}
+
+            <p className="m-0 flex items-start gap-[7px] border-t border-[#edf0ed] pt-3 text-[11px] leading-[1.45] text-[#6b7280]">
+              <Banknote className="mt-0.5 flex-none text-[#52715d]" size={14} />
+              Bachs processes each withdrawal to your selected destination; processing does not mean it has arrived.
+            </p>
+
+            <div className="flex items-center justify-end gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => setModalOpen(false)}
+                className="inline-flex min-h-[40px] cursor-pointer items-center justify-center rounded-lg border border-[#dce5de] bg-white px-4 text-xs font-semibold text-[#374151] hover:bg-[#f4f7f4]"
+              >
+                Cancel
+              </button>
+              <button
+                className="inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#07573d] px-4 text-xs font-semibold text-white transition-colors duration-150 hover:bg-[#064731] disabled:cursor-not-allowed disabled:bg-[#e9eeea] disabled:text-[#6b7280]"
+                type="submit"
+                disabled={!isCurrentCurrency || Boolean(withdrawReason) || busy}
+              >
+                {busy ? 'Submitting…' : quote ? 'Confirm withdrawal' : 'Review withdrawal'}
+                <ArrowUpRight size={15} />
+              </button>
+            </div>
+          </form>
+        )}
+      </Dialog>
+    </main>
+  );
 }
 
 function BalanceCard({ label, value, detail }: { label: string; value: string; detail: string }) {
-  return <article className="flex min-h-[136px] min-w-0 flex-col rounded-[14px] border border-[#dfe7e2] bg-white p-[19px_20px_12px] shadow-none max-[700px]:min-h-[124px] max-[700px]:p-[14px]"><div className="flex items-center justify-start gap-[9px] text-[13px] font-[550] leading-[1.4] text-[#68776e] max-[700px]:text-xs">{label}</div><strong className="mt-[18px] mb-2 block overflow-hidden text-ellipsis whitespace-nowrap text-[clamp(25px,2.2vw,32px)] font-[680] leading-[1.15] tracking-[-.04em] text-[#111827] [font-variant-numeric:tabular-nums] max-[700px]:mt-[14px] max-[700px]:mb-[7px] max-[700px]:text-[clamp(21px,5vw,26px)]">{value}</strong><small className="mt-auto block text-xs leading-[1.4] text-[#758178] max-[700px]:text-[11px]">{detail}</small></article>;
-}
-
-function WalletTrendPanel({ trend, currency, range, loading, error, onRangeChange }: { trend: WalletTrend | null; currency: WalletCurrency; range: Range; loading: boolean; error: string; onRangeChange: (range: Range) => void }) {
-  const isCurrent = trend?.currency === currency && trend.range === range;
-  const points = trend?.points ?? [];
-  const chartCurrency = trend?.currency ?? currency;
-  const chartRange = trend?.range ?? range;
-  const values = points.map(point => Number(point.amountMinor) / currencyScale(currency)).filter(Number.isFinite);
-  const minValue = Math.min(0, ...values);
-  const maxValue = Math.max(0, ...values);
-  const span = maxValue - minValue || 1;
-  const left = 52, right = 992, top = 20, bottom = 218;
-  const xy = values.map((value, index) => ({ x: left + (points.length <= 1 ? 0 : (right - left) * index / (points.length - 1)), y: top + (maxValue - value) / span * (bottom - top), value }));
-  const line = xy.map((point, index) => `${index ? 'L' : 'M'}${point.x.toFixed(1)},${point.y.toFixed(1)}`).join(' ');
-  const zeroY = top + (maxValue / span) * (bottom - top);
-  const area = xy.length > 1 ? `${line} L${right},${zeroY.toFixed(1)} L${left},${zeroY.toFixed(1)} Z` : '';
-  const dateLabel = (period: string) => new Intl.DateTimeFormat('en-NG', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${period.slice(0, 10)}T00:00:00Z`));
-  const formatTick = (value: number) => new Intl.NumberFormat('en-NG', { notation: 'compact', maximumFractionDigits: 1 }).format(value);
-  const labels = points.length ? [points[0]!.period, points[Math.floor((points.length - 1) / 2)]!.period, points[points.length - 1]!.period] : [];
-  const currentPeriod = chartRange === 'all' ? 'all time, grouped by month' : `the last ${chartRange} days, grouped by day`;
-
-  return <section className="min-w-0 rounded-[14px] border border-[#e1e8e3] bg-white p-[19px] shadow-[0_1px_3px_#173b2806] max-[700px]:p-[15px] grid !gap-[13px] !mb-[14px] !p-[18px_20px_14px] max-[700px]:!gap-[11px] max-[700px]:!p-[15px_13px_12px]" aria-labelledby="wallet-trend-title">
-    <div className="flex min-w-0 items-start justify-between gap-4 max-[700px]:flex-col max-[700px]:gap-[9px]"><div><h2 className="!m-0 !text-base !font-bold !tracking-[-.02em] !text-[#111827]" id="wallet-trend-title">Available balance movement</h2><p className="!mt-[5px] !mb-0 !text-xs !leading-[1.5] !text-[#728077] max-[700px]:!text-[11px]">Net changes recorded in the available ledger bucket · {currency} · {currentPeriod}</p></div><label className="w-44 flex-none max-[600px]:!w-full"><span className="sr-only">Chart date range</span><WorkspaceSelect className="max-[600px]:!w-full" menuClassName="workspace-select__content--wallet" hideCheckmark value={range} onChange={event => onRangeChange(event.target.value as Range)}><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="all">All time</option></WorkspaceSelect></label></div>
-    {loading && !isCurrent && <p className="m-0 inline-flex items-center gap-2 rounded-lg bg-[#f6f8f6] px-[13px] py-[11px] text-xs text-[#56675c]" role="status"><RefreshCw size={15}/> {trend ? `Showing ${chartCurrency} · ${periodLabel(chartRange)} while updating to ${currency} · ${periodLabel(range)}…` : `Loading chart for ${currency} · ${periodLabel(range)}…`}</p>}
-    {error && !isCurrent && <p className="m-0 inline-flex items-center gap-2 rounded-lg bg-[#fff6f4] px-[13px] py-[11px] text-xs text-[#9d3027]" role="status">{trend ? `Could not update the chart. Showing the last loaded ${chartCurrency} activity for ${periodLabel(chartRange)}.` : error}</p>}
-    {points.length > 0 ? <>
-      <p className="sr-only" id="wallet-trend-summary">Chart of net changes to the available wallet balance in {chartCurrency} for {currentPeriod}. Values may be positive or negative. The selected range contains {points.length} periods.</p>
-      <div className="grid min-w-0 grid-cols-[68px_minmax(0,1fr)] grid-rows-[minmax(170px,220px)_auto] gap-x-[10px] max-[700px]:grid-cols-[55px_minmax(0,1fr)] max-[700px]:grid-rows-[180px_auto] max-[700px]:gap-x-[6px]" role="img" aria-labelledby="wallet-trend-title wallet-trend-summary">
-        <div className="flex flex-col justify-between py-2 pb-[17px] text-right text-[11px] tabular-nums text-[#7b8980] max-[700px]:text-[10px]" aria-hidden="true"><span>{chartCurrency} {formatTick(maxValue)}</span><span>{chartCurrency} {formatTick((maxValue + minValue) / 2)}</span><span>{chartCurrency} {formatTick(minValue)}</span></div>
-        <svg className="h-full min-w-0 w-full overflow-visible" viewBox="0 0 1000 240" preserveAspectRatio="none" aria-hidden="true">
-          {[0, 1, 2].map(index => <line key={index} x1={left} x2={right} y1={top + (bottom - top) * index / 2} y2={top + (bottom - top) * index / 2} stroke="#e9eeea" strokeWidth="1" vectorEffect="non-scaling-stroke"/>)}
-          {values.length > 1 && <path d={area} fill="#eaf2ed" fillOpacity=".82"/>}
-          {values.length > 1 ? <path d={line} fill="none" stroke="#12543d" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"/> : <circle cx={xy[0]?.x ?? left} cy={xy[0]?.y ?? bottom} r="4" fill="#12543d" stroke="white" strokeWidth="2" vectorEffect="non-scaling-stroke"/>}
-        </svg>
-        <div className="col-start-2 flex justify-between gap-3 text-[11px] text-[#7b8980] max-[700px]:text-[10px]" aria-hidden="true">{labels.map((label, index) => <span key={`${label}-${index}`}>{dateLabel(label)}</span>)}</div>
+  return (
+    <article className="flex min-h-[136px] min-w-0 flex-col rounded-[14px] border border-[#dfe7e2] bg-white p-[19px_20px_12px] shadow-none max-[700px]:min-h-[124px] max-[700px]:p-[14px]">
+      <div className="flex items-center justify-start gap-[9px] text-[13px] font-[550] leading-[1.4] text-[#4b5563] max-[700px]:text-xs">
+        {label}
       </div>
-      <p className="m-0 text-[11px] text-[#849087]">This shows ledger movement, not total sales or a forecast.</p>
-    </> : isCurrent ? <div className="grid gap-1 rounded-[9px] border border-dashed border-[#dce5de] bg-[#fafcfb] px-4 py-[29px] text-center"><strong className="text-sm font-[650] text-[#111827]">No available-balance activity in this period</strong><span className="text-xs text-[#7a877e]">Ledger changes will appear here when your available balance moves.</span></div> : !loading && !error ? <p className="m-0 inline-flex items-center gap-2 rounded-lg bg-[#f6f8f6] px-[13px] py-[11px] text-xs text-[#56675c]" role="status">The chart is waiting for the selected period.</p> : null}
-  </section>;
+      <strong className="mt-[18px] mb-2 block overflow-hidden text-ellipsis whitespace-nowrap text-[clamp(25px,2.2vw,32px)] font-[680] leading-[1.15] tracking-[-.04em] text-[#111827] [font-variant-numeric:tabular-nums] max-[700px]:mt-[14px] max-[700px]:mb-[7px] max-[700px]:text-[clamp(21px,5vw,26px)]">
+        {value}
+      </strong>
+      <small className="mt-auto block text-xs leading-[1.4] text-[#6b7280] max-[700px]:text-[11px]">{detail}</small>
+    </article>
+  );
 }
 
 function WalletSkeleton() {
-  return <section className="grid min-w-0 gap-[14px]" aria-label="Loading wallet and payouts" aria-busy="true">
-    <span className="sr-only" role="status">Loading wallet and payout information…</span>
-    <div className="flex min-h-[67px] items-center gap-3 rounded-xl border border-[#f0e2c4] bg-[#fffaf0] p-[12px_15px]" aria-hidden="true"><i className="hidden size-[31px] flex-none rounded-full bg-[#eef2ef]"/><div className="grid flex-1 gap-[7px]"><b className="h-[11px] w-[min(210px,48%)] bg-[#eef2ef] motion-safe:animate-[ui-skeleton-pulse_1.3s_ease-in-out_infinite_alternate] motion-reduce:bg-[#f0f3f0]"/><b className="h-2 w-[min(410px,76%)] bg-[#eef2ef] motion-safe:animate-[ui-skeleton-pulse_1.3s_ease-in-out_infinite_alternate] motion-reduce:bg-[#f0f3f0]"/></div><i className="h-[34px] w-[85px] flex-none rounded-lg bg-[#eef2ef] motion-safe:animate-[ui-skeleton-pulse_1.3s_ease-in-out_infinite_alternate] motion-reduce:bg-[#f0f3f0]"/></div>
-    <div className="flex items-center justify-between gap-[18px] max-[700px]:items-start max-[700px]:flex-col max-[700px]:gap-[10px]"><div className="grid gap-[3px]"><span className="text-[15px] font-[680] tracking-[-.01em] text-[#111827]">Wallet balance</span><p className="m-0 text-[13px] text-[#718077]">Balances remain separate by currency.</p></div><div className="inline-flex flex-none items-center gap-[3px] rounded-[10px] border border-[#e0e8e2] bg-[#f4f7f4] p-[3px]" aria-hidden="true"><span className="grid min-w-11 min-h-[34px] place-items-center rounded-[7px] bg-white px-[10px] text-xs font-[650] text-[#173d2d]">NGN</span><span className="grid min-w-11 min-h-[34px] place-items-center rounded-[7px] bg-white px-[10px] text-xs font-[650] text-[#173d2d]">USD</span></div></div>
-    <div className="grid grid-cols-3 gap-3 max-[700px]:grid-cols-2 max-[420px]:grid-cols-1" aria-label="Balance summary loading">{['Available to withdraw', 'Pending', 'Paid out'].map(label => <div className="grid h-[125px] min-w-0 grid-cols-1 grid-rows-[18px_24px_10px] content-start items-start gap-y-[10px] rounded-[13px] border border-[#e0e8e2] bg-white p-[15px] max-[700px]:min-h-[120px] max-[700px]:gap-y-[9px] max-[700px]:p-[13px] max-[700px]:grid-rows-[18px_22px_10px] max-[420px]:h-[108px]" key={label}><span className="col-start-1 w-max max-w-full text-[13px] leading-[18px] text-[#68776e] max-[700px]:text-xs">{label}</span><b className="col-start-1 h-[22px] w-[min(190px,80%)] bg-[#eef2ef] motion-safe:animate-[ui-skeleton-pulse_1.3s_ease-in-out_infinite_alternate] motion-reduce:bg-[#f0f3f0]"/><small className="col-start-1 h-[9px] w-[min(220px,90%)] bg-[#eef2ef] motion-safe:animate-[ui-skeleton-pulse_1.3s_ease-in-out_infinite_alternate] motion-reduce:bg-[#f0f3f0]"/></div>)}</div>
-    <div className="flex h-[45px] min-h-12 items-center gap-[23px] border-b border-[#e2e9e4] text-xs font-semibold text-[#65756a]" role="tablist" aria-label="Wallet sections"><span>Balance</span><span>Transactions</span><span>Payout methods</span></div>
-    <section className="min-w-0 rounded-[14px] border border-[#e1e8e3] bg-white p-[19px] shadow-[0_1px_3px_#173b2806] max-[700px]:p-[15px] wallet-trend"><div className="flex items-center justify-between gap-[15px] [&_h2]:m-0 [&_h2]:text-[18px] [&_h2]:font-bold [&_h2]:tracking-[-.025em] [&_h2]:text-[#111827] [&_p]:mt-[5px] [&_p]:mb-0 [&_p]:text-[13px] [&_p]:text-[#758279]"><div><h2>Available balance activity</h2><p>Loading ledger activity…</p></div></div><div className="grid h-[112px] min-h-[190px] grid-cols-2 content-start gap-3 rounded-xl border border-[#e4ebe6] bg-white p-4 max-[420px]:grid-cols-1" aria-hidden="true"><b className="col-span-full h-[13px] w-[155px] bg-[#eef2ef] motion-safe:animate-[ui-skeleton-pulse_1.3s_ease-in-out_infinite_alternate] motion-reduce:bg-[#f0f3f0]"/><i className="h-2 w-[45%] rounded-md bg-[#eef2ef] motion-safe:animate-[ui-skeleton-pulse_1.3s_ease-in-out_infinite_alternate] motion-reduce:bg-[#f0f3f0]"/><i className="h-2 w-[68%] rounded-md bg-[#eef2ef] motion-safe:animate-[ui-skeleton-pulse_1.3s_ease-in-out_infinite_alternate] motion-reduce:bg-[#f0f3f0]"/><i className="h-2 w-[34%] rounded-md bg-[#eef2ef] motion-safe:animate-[ui-skeleton-pulse_1.3s_ease-in-out_infinite_alternate] motion-reduce:bg-[#f0f3f0]"/></div></section>
-    <section className="grid grid-cols-[minmax(190px,.7fr)_minmax(0,1.3fr)] items-center gap-[18px] rounded-xl border border-[#e2e9e4] bg-[#f9fbf9] p-[14px_16px] max-[700px]:grid-cols-1 max-[700px]:gap-[10px]" aria-label="Loading other balance states"><div className="flex items-center justify-between gap-[15px] [&_h2]:m-0 [&_h2]:text-[18px] [&_h2]:font-bold [&_h2]:tracking-[-.025em] [&_h2]:text-[#111827] [&_p]:mt-[5px] [&_p]:mb-0 [&_p]:text-[13px] [&_p]:text-[#758279]"><div><h2>Other balance states</h2><p>These amounts are not available to withdraw.</p></div></div><div className="grid grid-cols-[1.05fr_.95fr] gap-[14px] max-[700px]:grid-cols-1" aria-hidden="true"><div className="grid min-h-[190px] content-start gap-[13px] rounded-xl border border-[#e4ebe6] bg-white p-[18px] max-[700px]:min-h-[142px]"><b className="mb-[3px] h-[14px] w-[150px] bg-[#eef2ef] motion-safe:animate-[ui-skeleton-pulse_1.3s_ease-in-out_infinite_alternate] motion-reduce:bg-[#f0f3f0]"/><i className="h-9 rounded-lg bg-[#eef2ef] motion-safe:animate-[ui-skeleton-pulse_1.3s_ease-in-out_infinite_alternate] motion-reduce:bg-[#f0f3f0]"/></div><div className="grid min-h-[190px] content-start gap-[13px] rounded-xl border border-[#e4ebe6] bg-white p-[18px] max-[700px]:min-h-[142px]"><b className="mb-[3px] h-[14px] w-[150px] bg-[#eef2ef] motion-safe:animate-[ui-skeleton-pulse_1.3s_ease-in-out_infinite_alternate] motion-reduce:bg-[#f0f3f0]"/><i className="h-9 rounded-lg bg-[#eef2ef] motion-safe:animate-[ui-skeleton-pulse_1.3s_ease-in-out_infinite_alternate] motion-reduce:bg-[#f0f3f0]"/></div></div></section>
-    <section className="min-w-0 rounded-[14px] border border-[#e1e8e3] bg-white p-[19px] shadow-[0_1px_3px_#173b2806] max-[700px]:p-[15px] !p-[17px_19px] max-[420px]:!p-[14px]"><div className="flex items-center justify-between gap-3 border-b border-[#e9eeea] pb-3"><div><h2 className="m-0 text-[17px] font-bold tracking-[-.02em] text-[#111827]">Recent activity</h2><p className="mt-1 mb-0 text-xs text-[#78867d]">Latest ledger entries</p></div></div><div className="grid min-h-[150px] content-start gap-3 px-[19px] pt-[17px] pb-[19px]" aria-hidden="true">{[0, 1, 2].map(item => <i className="h-[26px] border-b border-[#edf1ee] bg-[#eef2ef] motion-safe:animate-[ui-skeleton-pulse_1.3s_ease-in-out_infinite_alternate] motion-reduce:bg-[#f0f3f0]" key={item}/>)}</div></section>
-  </section>;
-}
-
-function transactionLabel(type: string, bucket: string) {
-  if (type === 'refund') return 'Buyer refund';
-  if (type === 'dispute') return 'Dispute';
-  if (type === 'sale') return bucket === 'pending' ? 'Sale earning' : 'Sale adjustment';
-  if (type === 'sale_settlement') return 'Sale settlement';
-  if (type === 'hold_release') return bucket === 'available' ? 'Earning released' : 'Hold released';
-  if (type === 'payout_reservation') return 'Withdrawal request';
-  if (type === 'payout_reversal') return 'Withdrawal returned';
-  if (type === 'payout_failed') return 'Withdrawal failed';
-  return readable(type);
+  return (
+    <section className="grid min-w-0 gap-[14px]" aria-label="Loading wallet and payouts" aria-busy="true">
+      <span className="sr-only" role="status">
+        Loading wallet and payout information…
+      </span>
+      <div className="flex items-center justify-between gap-[18px] max-[700px]:items-start max-[700px]:flex-col max-[700px]:gap-[10px]">
+        <div className="grid gap-[3px]">
+          <span className="text-[15px] font-[680] tracking-[-.01em] text-[#111827]">Wallet balance</span>
+          <p className="m-0 text-[13px] text-[#6b7280]">Balances remain separate by currency.</p>
+        </div>
+        <div
+          className="inline-flex flex-none items-center gap-[3px] rounded-[10px] border border-[#e0e8e2] bg-[#f4f7f4] p-[3px]"
+          aria-hidden="true"
+        >
+          <span className="grid min-w-11 min-h-[34px] place-items-center rounded-[7px] bg-white px-[10px] text-xs font-[650] text-[#111827]">
+            NGN
+          </span>
+          <span className="grid min-w-11 min-h-[34px] place-items-center rounded-[7px] px-[10px] text-xs font-[650] text-[#6b7280]">
+            USD
+          </span>
+        </div>
+      </div>
+      <div className="grid grid-cols-3 gap-3 max-[700px]:grid-cols-2 max-[420px]:grid-cols-1" aria-label="Balance summary loading">
+        {['Available to withdraw', 'Pending', 'Paid out'].map(label => (
+          <div
+            className="grid h-[125px] min-w-0 grid-cols-1 grid-rows-[18px_24px_10px] content-start items-start gap-y-[10px] rounded-[13px] border border-[#e0e8e2] bg-white p-[15px] max-[700px]:min-h-[120px] max-[700px]:gap-y-[9px] max-[700px]:p-[13px] max-[700px]:grid-rows-[18px_22px_10px] max-[420px]:h-[108px]"
+            key={label}
+          >
+            <span className="col-start-1 w-max max-w-full text-[13px] leading-[18px] text-[#4b5563] max-[700px]:text-xs">
+              {label}
+            </span>
+            <b className="col-start-1 h-[22px] w-[min(190px,80%)] bg-[#eef2ef] motion-safe:animate-[ui-skeleton-pulse_1.3s_ease-in-out_infinite_alternate] motion-reduce:bg-[#f0f3f0]" />
+            <small className="col-start-1 h-[9px] w-[min(220px,90%)] bg-[#eef2ef] motion-safe:animate-[ui-skeleton-pulse_1.3s_ease-in-out_infinite_alternate] motion-reduce:bg-[#f0f3f0]" />
+          </div>
+        ))}
+      </div>
+      <section className="min-w-0 rounded-[14px] border border-[#e1e8e3] bg-white p-[19px] shadow-[0_1px_3px_#173b2806] max-[700px]:p-[15px]">
+        <div className="flex items-center justify-between gap-3 border-b border-[#e9eeea] pb-3">
+          <div>
+            <h2 className="m-0 text-[17px] font-bold tracking-[-.02em] text-[#111827]">Payout history</h2>
+            <p className="mt-1 mb-0 text-xs text-[#6b7280]">Withdrawals and settlement statuses.</p>
+          </div>
+        </div>
+        <div className="grid min-h-[120px] content-start gap-3 pt-4" aria-hidden="true">
+          {[0, 1].map(item => (
+            <i
+              className="h-9 rounded-lg bg-[#eef2ef] motion-safe:animate-[ui-skeleton-pulse_1.3s_ease-in-out_infinite_alternate] motion-reduce:bg-[#f0f3f0]"
+              key={item}
+            />
+          ))}
+        </div>
+      </section>
+    </section>
+  );
 }
 
 function statusClass(value: string) {
-  return ['available', 'paid', 'refunded', 'approved', 'won'].includes(value) ? 'success' : ['pending', 'requested', 'processing', 'reserved', 'needs_response', 'under_review'].includes(value) ? 'pending' : ['held', 'rejected', 'failed', 'lost'].includes(value) ? 'attention' : 'neutral';
+  return ['available', 'paid', 'refunded', 'approved', 'won'].includes(value)
+    ? 'success'
+    : ['pending', 'requested', 'processing', 'reserved', 'needs_response', 'under_review'].includes(value)
+      ? 'pending'
+      : ['held', 'rejected', 'failed', 'lost'].includes(value)
+        ? 'attention'
+        : 'neutral';
 }
