@@ -743,7 +743,7 @@ export default function ProductCreateFlow({
               <button
                 type="button"
                 key={label}
-                className={`inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border px-4 py-[7px] text-[13px] leading-none font-semibold text-[#64746a] transition-all duration-150 enabled:hover:bg-[#f7faf8] enabled:hover:text-[#111827] disabled:cursor-not-allowed disabled:opacity-45 max-sm:px-2.5 max-sm:py-1.5 max-sm:text-xs ${courseStep === index ? 'border-[#b8ded0] bg-brand-tint font-bold text-display-strong' : courseStep > index ? 'text-[#111827]' : 'border-transparent bg-transparent'}`}
+                className={`inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border px-4 py-[7px] text-[13px] leading-none font-semibold text-[#4b5563] transition-all duration-150 enabled:hover:bg-[#f7faf8] enabled:hover:text-[#111827] disabled:cursor-not-allowed disabled:opacity-45 max-sm:px-2.5 max-sm:py-1.5 max-sm:text-xs ${courseStep === index ? 'border-[#b8ded0] bg-brand-tint font-bold text-display-strong' : courseStep > index ? 'text-[#111827]' : 'border-transparent bg-transparent'}`}
                 disabled={!isAccessible}
                 onClick={() => {
                   if (isAccessible) {
@@ -761,7 +761,7 @@ export default function ProductCreateFlow({
       )}
       <form id="product-create-form" className="block w-full max-w-none m-0 px-0 pt-px pb-0" onSubmit={submit} noValidate>
         <section className={productCreateSurfaceClass} data-product-type={type}>
-          {type === 'course' && courseStep === 0 && <section className="mb-6"><h2 className="m-0 mb-1.5 text-[22px] leading-[1.25] font-bold tracking-[-0.03em] text-[#111827]">Start with the course basics</h2><p className="m-0 text-[13.5px] leading-[1.55] text-[#66766c]">Give learners a clear idea of what they’ll learn. You can refine these details later.</p></section>}
+          {type === 'course' && courseStep === 0 && <section className="mb-6"><h2 className="m-0 mb-1.5 text-[22px] leading-[1.25] font-bold tracking-[-0.03em] text-[#111827]">Start with the course basics</h2><p className="m-0 text-[13.5px] leading-[1.55] text-[#4b5563]">Give learners a clear idea of what they’ll learn. You can refine these details later.</p></section>}
           <section className="product-create__section" hidden={type === 'course' && courseStep !== 0}>
             <div className={`field ${fieldErrors.title ? 'has-error' : ''}`}>
               <label htmlFor="offer-title">{copy.titleLabel}</label>
@@ -824,7 +824,7 @@ export default function ProductCreateFlow({
             </div>
             <div className={`field ${fieldErrors.cover ? 'has-error' : ''}`}>
               <label>
-                Cover image <span className="text-[8px] font-medium text-[#9ba49c]">Optional</span>
+                Cover image <span className="text-[8px] font-medium text-[#9ca3af]">Optional</span>
               </label>
               <div className="mt-0.5 flex items-center gap-6 max-[700px]:items-start max-[700px]:gap-[14px] max-[520px]:gap-[13px]">
                 <button
@@ -849,8 +849,8 @@ export default function ProductCreateFlow({
                   <strong className="[overflow-wrap:anywhere] text-base font-semibold leading-[1.4] text-[#111827] max-[700px]:text-[13px] max-[520px]:text-xs">
                     {coverFile?.name || (coverPreviewUrl ? 'Cover image added' : 'Add a cover buyers will recognize')}
                   </strong>
-                  <span className="text-[15px] leading-[1.55] text-[#596b60] max-[700px]:text-[13px] max-[520px]:text-xs">Use a square image for the best fit. Recommended size: 1080 × 1080 px.</span>
-                  <small className="text-[13px] leading-[1.5] text-[#87938b] max-[520px]:text-[11px]">JPG, PNG, WebP or GIF · up to 8 MB</small>
+                  <span className="text-[15px] leading-[1.55] text-[#4b5563] max-[700px]:text-[13px] max-[520px]:text-xs">Use a square image for the best fit. Recommended size: 1080 × 1080 px.</span>
+                  <small className="text-[13px] leading-[1.5] text-[#6b7280] max-[520px]:text-[11px]">JPG, PNG, WebP or GIF · up to 8 MB</small>
                   {coverPreviewUrl && (
                     <button
                       type="button"
@@ -867,7 +867,7 @@ export default function ProductCreateFlow({
                   )}
                 </div>
               </div>
-              <small className="text-[13px] leading-[1.5] text-[#87938b] max-[520px]:text-[11px]">
+              <small className="text-[13px] leading-[1.5] text-[#6b7280] max-[520px]:text-[11px]">
                 {coverFile
                   ? 'This image will be uploaded when you save.'
                   : 'No image? We’ll create a clean cover using your title.'}
@@ -885,7 +885,7 @@ export default function ProductCreateFlow({
           </section>
           {type !== 'course' && <section className="product-create__section">
             <h2>Set your {copy.noun} price</h2>
-            <p className="mt-0 mb-[25px] max-w-[680px] text-sm leading-[1.5] text-[#5f6f65]">
+            <p className="mt-0 mb-[25px] max-w-[680px] text-sm leading-[1.5] text-[#4b5563]">
               Set your price in NGN or USD.
             </p>
             {type === 'payment_link' && (
@@ -947,7 +947,7 @@ export default function ProductCreateFlow({
                   : `Price (${currency})`}
               </label>
               <div className="mt-0 flex min-h-16 items-center rounded-[17px] border-2 border-transparent bg-[#f0f0f1] transition-[border-color,background-color] duration-150 focus-within:border-[#087653] focus-within:bg-white [.field.has-error_&]:border-[#c93d35] max-[700px]:min-h-14">
-                <span className="shrink-0 pl-5 text-sm text-[#65756b]">{currency === 'NGN' ? '₦' : '$'}</span>
+                <span className="shrink-0 pl-5 text-sm text-[#4b5563]">{currency === 'NGN' ? '₦' : '$'}</span>
                 <Input
                   className="min-h-[58px] min-w-0 flex-1 m-0 !border-0 !rounded-none !bg-transparent px-4 py-0 text-lg !shadow-none !outline-none max-[700px]:min-h-[50px]"
                   id="offer-price"
@@ -981,7 +981,7 @@ export default function ProductCreateFlow({
             </div>
             <div className="field">
               <label htmlFor="sales-cap">
-                Sales limit <span className="text-[8px] font-medium text-[#9ba49c]">Optional</span>
+                Sales limit <span className="text-[8px] font-medium text-[#9ca3af]">Optional</span>
               </label>
               <Input
                 id="sales-cap"
@@ -997,7 +997,7 @@ export default function ProductCreateFlow({
           </section>}
           {type === 'course' && (
             <section className="product-create__section" hidden={courseStep !== 1} aria-hidden={courseStep !== 1}>
-              <div className="mb-6"><h2 className="m-0 mb-1.5 text-[22px] leading-[1.25] font-bold tracking-[-0.03em] text-[#111827]">Build your curriculum</h2><p className="m-0 text-[13.5px] leading-[1.55] text-[#66766c]">Organize the course into modules, then add text, video, or quiz lessons. Upload a video or use a YouTube or Vimeo link.</p></div>
+              <div className="mb-6"><h2 className="m-0 mb-1.5 text-[22px] leading-[1.25] font-bold tracking-[-0.03em] text-[#111827]">Build your curriculum</h2><p className="m-0 text-[13.5px] leading-[1.55] text-[#4b5563]">Organize the course into modules, then add text, video, or quiz lessons. Upload a video or use a YouTube or Vimeo link.</p></div>
               {createdProductId ? (
                 <CourseCurriculumEditor
                   key={createdProductId}
@@ -1024,7 +1024,7 @@ export default function ProductCreateFlow({
             >
               <div className="mb-6">
                 <h2 className="m-0 mb-1.5 text-[22px] leading-[1.25] font-bold tracking-[-0.03em] text-[#111827]">Set your course price</h2>
-                <p className="m-0 text-[13.5px] leading-[1.55] text-[#66766c]">
+                <p className="m-0 text-[13.5px] leading-[1.55] text-[#4b5563]">
                   Choose what learners pay. You can save as a draft and publish when the curriculum
                   is ready.
                 </p>
@@ -1044,7 +1044,7 @@ export default function ProductCreateFlow({
               <div className={`field ${fieldErrors.price ? 'has-error' : ''}`}>
                 <label htmlFor="offer-price">Price ({currency})</label>
                 <div className="mt-0 flex min-h-16 items-center rounded-[17px] border-2 border-transparent bg-[#f0f0f1] transition-[border-color,background-color] duration-150 focus-within:border-[#087653] focus-within:bg-white [.field.has-error_&]:border-[#c93d35] max-[700px]:min-h-14">
-                  <span className="shrink-0 pl-5 text-sm text-[#65756b]">{currency === 'NGN' ? '₦' : '$'}</span>
+                  <span className="shrink-0 pl-5 text-sm text-[#4b5563]">{currency === 'NGN' ? '₦' : '$'}</span>
                   <Input
                     className="min-h-[58px] min-w-0 flex-1 m-0 !border-0 !rounded-none !bg-transparent px-4 py-0 text-lg !shadow-none !outline-none max-[700px]:min-h-[50px]"
                     id="offer-price"
@@ -1071,7 +1071,7 @@ export default function ProductCreateFlow({
               </div>
               <div className="field">
                 <label htmlFor="sales-cap">
-                  Sales limit <span className="text-[8px] font-medium text-[#9ba49c]">Optional</span>
+                  Sales limit <span className="text-[8px] font-medium text-[#9ca3af]">Optional</span>
                 </label>
                 <Input
                   id="sales-cap"
@@ -1086,7 +1086,7 @@ export default function ProductCreateFlow({
               <div
                 className={`product-create__attestation mt-5${fieldErrors.attestation ? ' has-error' : ''}`}
               >
-                <label className="flex cursor-pointer items-start gap-3 text-[13px] font-medium leading-[1.6] text-[#252a27] [&>input]:mt-[3px] [&>input]:size-[19px] [&>input]:flex-none [&>input]:accent-[#087653]" htmlFor="offer-content-attestation">
+                <label className="flex cursor-pointer items-start gap-3 text-[13px] font-medium leading-[1.6] text-[#111827] [&>input]:mt-[3px] [&>input]:size-[19px] [&>input]:flex-none [&>input]:accent-[#087653]" htmlFor="offer-content-attestation">
                   <Input
                     id="offer-content-attestation"
                     type="checkbox"
@@ -1124,7 +1124,7 @@ export default function ProductCreateFlow({
           {type === 'bundle' && (
             <section className="product-create__section">
               <h2>Choose what buyers get</h2>
-              <p className="mt-0 mb-[25px] max-w-[680px] text-sm leading-[1.5] text-[#5f6f65]">
+              <p className="mt-0 mb-[25px] max-w-[680px] text-sm leading-[1.5] text-[#4b5563]">
                 Choose 2–20 of your published courses or downloads. Buyers receive every selected product.
               </p>
               <div className="mt-[21px] grid gap-[14px] rounded-[14px] border border-[#dfe9e2] bg-[#fbfdfb] p-[18px]">
@@ -1133,22 +1133,22 @@ export default function ProductCreateFlow({
                 </p>
                 {bundleError && bundleProducts.length > 0 && <p className="field-error" role="alert">{bundleError}</p>}
                 {bundleLoading ? (
-                  <p className="m-0 text-[13px] leading-[1.5] text-[#68786e]" role="status">Loading your published products…</p>
+                  <p className="m-0 text-[13px] leading-[1.5] text-[#6b7280]" role="status">Loading your published products…</p>
                 ) : bundleError && bundleProducts.length === 0 ? (
                   <div className="grid gap-[5px] rounded-[14px] border border-[#e2e4e6] bg-[#f5f5f6] p-6 text-[#111827]">
                     <strong className="text-sm">Couldn’t load your products</strong>
-                    <span className="text-[13px] leading-[1.5] text-[#68786e]">{bundleError}</span>
+                    <span className="text-[13px] leading-[1.5] text-[#6b7280]">{bundleError}</span>
                     <button className={`${workspaceButtonClass} ${workspaceButtonOutlineClass} mt-2 w-fit`} type="button" onClick={() => setBundleRefresh((value) => value + 1)}>Try again</button>
                   </div>
                 ) : bundleProducts.length === 0 ? (
                   <div className="grid gap-[5px] rounded-[14px] border border-[#e2e4e6] bg-[#f5f5f6] p-6 text-[#111827]">
                     <strong className="text-sm">No courses or downloads yet</strong>
-                    <span className="text-[13px] leading-[1.5] text-[#68786e]">Publish a course or digital download first. It will appear here to add to your bundle.</span>
+                    <span className="text-[13px] leading-[1.5] text-[#6b7280]">Publish a course or digital download first. It will appear here to add to your bundle.</span>
                   </div>
                 ) : eligibleBundleProducts.length === 0 ? (
                   <div className="grid gap-[5px] rounded-[14px] border border-[#e2e4e6] bg-[#f5f5f6] p-6 text-[#111827]">
                     <strong className="text-sm">No published products in {currency}</strong>
-                    <span className="text-[13px] leading-[1.5] text-[#68786e]">Publish a course or download in {currency}, or change the bundle currency above.</span>
+                    <span className="text-[13px] leading-[1.5] text-[#6b7280]">Publish a course or download in {currency}, or change the bundle currency above.</span>
                   </div>
                 ) : (
                   <div className="overflow-hidden rounded-[14px] border border-[#e2e4e6] bg-white" role="group" aria-label="Products included in this bundle">
@@ -1171,7 +1171,7 @@ export default function ProductCreateFlow({
                           <span className="flex size-5 shrink-0 items-center justify-center rounded-full border border-[#cbd8cf] bg-white text-[12px] text-[#075c41] peer-checked:border-[#0a6b4c] peer-checked:bg-[#e4f3eb] peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-[#b7d9c8] peer-focus-visible:outline-offset-2" aria-hidden="true">{checked ? '✓' : ''}</span>
                           <span className="min-w-0 flex-1">
                             <strong className="block truncate text-[15px] font-semibold text-[#111827]">{product.title}</strong>
-                            <small className="block text-[13px] text-[#68786e]">{product.type === 'course' ? 'Online course' : 'Digital download'} · Published</small>
+                            <small className="block text-[13px] text-[#6b7280]">{product.type === 'course' ? 'Online course' : 'Digital download'} · Published</small>
                           </span>
                           <span className="shrink-0 text-[13px] font-medium text-[#111827]">{money(product.priceMinor, product.currency)}</span>
                         </label>
@@ -1180,7 +1180,7 @@ export default function ProductCreateFlow({
                   </div>
                 )}
                 {bundleProducts.length > 0 && eligibleBundleProducts.length > 0 && bundleSelection.length < 2 && (
-                  <small className="mt-[10px] block text-[13px] leading-[1.5] text-[#68786e]" role="status">
+                  <small className="mt-[10px] block text-[13px] leading-[1.5] text-[#6b7280]" role="status">
                     {eligibleBundleProducts.length < 2
                       ? 'Bundles need at least 2 published courses or downloads in the same currency. Publish another eligible product, then return here.'
                       : 'Select at least 2 products before publishing.'}
@@ -1192,7 +1192,7 @@ export default function ProductCreateFlow({
           {type === 'download' && (
             <section className="product-create__section">
               <h2>Delivery</h2>
-              <p className="mt-0 mb-[25px] max-w-[680px] text-sm leading-[1.5] text-[#5f6f65]">
+              <p className="mt-0 mb-[25px] max-w-[680px] text-sm leading-[1.5] text-[#4b5563]">
                 Upload private files or add the secure link buyers receive after payment.
               </p>
               <div
@@ -1209,7 +1209,7 @@ export default function ProductCreateFlow({
                   label="Upload files"
                   description="Files are delivered after a paid order."
                   icon={<Upload size={17} aria-hidden="true" />}
-                  className="grid grid-cols-[18px_minmax(0,1fr)] items-start gap-[11px] rounded-[10px] p-[14px] text-[#111827] max-[700px]:p-3 [&>input]:col-start-1 [&>input]:row-start-1 [&>input]:mt-0.5 [&>input]:size-4 [&>input]:accent-[#15563d] [&>svg]:hidden [&>span]:col-start-2 [&_strong]:block [&_strong]:text-sm [&_strong]:font-semibold [&_strong]:text-[#111827] [&_small]:mt-1 [&_small]:block [&_small]:text-xs [&_small]:leading-[1.45] [&_small]:text-[#718078]"
+                  className="grid grid-cols-[18px_minmax(0,1fr)] items-start gap-[11px] rounded-[10px] p-[14px] text-[#111827] max-[700px]:p-3 [&>input]:col-start-1 [&>input]:row-start-1 [&>input]:mt-0.5 [&>input]:size-4 [&>input]:accent-[#15563d] [&>svg]:hidden [&>span]:col-start-2 [&_strong]:block [&_strong]:text-sm [&_strong]:font-semibold [&_strong]:text-[#111827] [&_small]:mt-1 [&_small]:block [&_small]:text-xs [&_small]:leading-[1.45] [&_small]:text-[#6b7280]"
                 />
                 <ChoiceCard
                   type="radio"
@@ -1220,7 +1220,7 @@ export default function ProductCreateFlow({
                   label="Use a secure link"
                   description="Redirect buyers to a URL after purchase."
                   icon={<Link2 size={17} aria-hidden="true" />}
-                  className="grid grid-cols-[18px_minmax(0,1fr)] items-start gap-[11px] rounded-[10px] p-[14px] text-[#111827] max-[700px]:p-3 [&>input]:col-start-1 [&>input]:row-start-1 [&>input]:mt-0.5 [&>input]:size-4 [&>input]:accent-[#15563d] [&>svg]:hidden [&>span]:col-start-2 [&_strong]:block [&_strong]:text-sm [&_strong]:font-semibold [&_strong]:text-[#111827] [&_small]:mt-1 [&_small]:block [&_small]:text-xs [&_small]:leading-[1.45] [&_small]:text-[#718078]"
+                  className="grid grid-cols-[18px_minmax(0,1fr)] items-start gap-[11px] rounded-[10px] p-[14px] text-[#111827] max-[700px]:p-3 [&>input]:col-start-1 [&>input]:row-start-1 [&>input]:mt-0.5 [&>input]:size-4 [&>input]:accent-[#15563d] [&>svg]:hidden [&>span]:col-start-2 [&_strong]:block [&_strong]:text-sm [&_strong]:font-semibold [&_strong]:text-[#111827] [&_small]:mt-1 [&_small]:block [&_small]:text-xs [&_small]:leading-[1.45] [&_small]:text-[#6b7280]"
                 />
               </div>
               {deliveryMode === 'uploaded_files' ? (
@@ -1252,8 +1252,8 @@ export default function ProductCreateFlow({
                       event.target.value = '';
                     }}
                   />
-                  <button type="button" className="flex min-h-[58px] w-full items-center gap-[11px] rounded-[7px] text-left text-[#15563d] peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-[#38c985] peer-focus-visible:outline-offset-[3px]" onClick={() => void openMediaPicker()}><FilePlus2 size={18}/><span className="min-w-0 flex-1"><strong className="block text-sm font-semibold">{files.length || selectedLibraryFiles.length ? 'Manage files' : 'Add files'}</strong><small className="mt-1 block text-xs leading-[1.4] text-[#718078]">{files.length + selectedLibraryFiles.length === 1 ? '1 file added' : `${files.length + selectedLibraryFiles.length} files added`}</small></span></button>
-                  {selectedLibraryFiles.length > 0 && <ul className="mt-3 grid list-none gap-0 border-t border-[#e7ece8] p-0" aria-label="Selected library files">{libraryFiles.filter((asset) => selectedLibraryFiles.includes(asset.id)).map((asset) => <li className="flex min-w-0 items-center gap-[10px] border-b border-[#e7ece8] py-[10px]" key={asset.id}><span className="grid min-w-0 flex-1 gap-[3px]"><strong className="overflow-hidden text-ellipsis whitespace-nowrap text-[13px] font-semibold text-[#111827]">{asset.name}</strong><small className="text-[11px] text-[#7c8981]">{asset.contentType} · {(Number(asset.sizeBytes) / (1024 * 1024)).toFixed(2)} MB</small></span><button className="grid size-[34px] flex-none place-items-center rounded-lg border border-[#e2e9e4] bg-white text-[#758279]" type="button" aria-label={`Remove ${asset.name}`} onClick={() => setSelectedLibraryFiles((current) => current.filter((id) => id !== asset.id))}><X size={15}/></button></li>)}</ul>}
+                  <button type="button" className="flex min-h-[58px] w-full items-center gap-[11px] rounded-[7px] text-left text-[#15563d] peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-[#38c985] peer-focus-visible:outline-offset-[3px]" onClick={() => void openMediaPicker()}><FilePlus2 size={18}/><span className="min-w-0 flex-1"><strong className="block text-sm font-semibold">{files.length || selectedLibraryFiles.length ? 'Manage files' : 'Add files'}</strong><small className="mt-1 block text-xs leading-[1.4] text-[#6b7280]">{files.length + selectedLibraryFiles.length === 1 ? '1 file added' : `${files.length + selectedLibraryFiles.length} files added`}</small></span></button>
+                  {selectedLibraryFiles.length > 0 && <ul className="mt-3 grid list-none gap-0 border-t border-[#e7ece8] p-0" aria-label="Selected library files">{libraryFiles.filter((asset) => selectedLibraryFiles.includes(asset.id)).map((asset) => <li className="flex min-w-0 items-center gap-[10px] border-b border-[#e7ece8] py-[10px]" key={asset.id}><span className="grid min-w-0 flex-1 gap-[3px]"><strong className="overflow-hidden text-ellipsis whitespace-nowrap text-[13px] font-semibold text-[#111827]">{asset.name}</strong><small className="text-[11px] text-[#6b7280]">{asset.contentType} · {(Number(asset.sizeBytes) / (1024 * 1024)).toFixed(2)} MB</small></span><button className="grid size-[34px] flex-none place-items-center rounded-lg border border-[#e2e9e4] bg-white text-[#6b7280]" type="button" aria-label={`Remove ${asset.name}`} onClick={() => setSelectedLibraryFiles((current) => current.filter((id) => id !== asset.id))}><X size={15}/></button></li>)}</ul>}
                   {fieldErrors.delivery && <p className="field-error" id="download-delivery-error" role="alert">{fieldErrors.delivery}</p>}
                   {files.length > 0 && (
                     <ul className="mt-3 grid list-none gap-0 border-t border-[#e7ece8] p-0">
@@ -1261,13 +1261,13 @@ export default function ProductCreateFlow({
                         <li className="flex min-w-0 items-center gap-[10px] border-b border-[#e7ece8] py-[10px]" key={`${file.name}-${file.size}-${index}`}>
                           <span className="grid min-w-0 flex-1 gap-[3px]">
                             <strong className="overflow-hidden text-ellipsis whitespace-nowrap text-[13px] font-semibold text-[#111827]">{file.name}</strong>
-                            <small className="text-[11px] text-[#7c8981]">
+                            <small className="text-[11px] text-[#6b7280]">
                               {(file.size / (1024 * 1024)).toFixed(file.size < 1024 * 1024 ? 2 : 1)}{' '}
                               MB
                             </small>
                           </span>
                           <button
-                            className="grid size-[34px] flex-none place-items-center rounded-lg border border-[#e2e9e4] bg-white text-[#758279]"
+                            className="grid size-[34px] flex-none place-items-center rounded-lg border border-[#e2e9e4] bg-white text-[#6b7280]"
                             type="button"
                             aria-label={`Remove ${file.name}`}
                             onClick={() => {
@@ -1288,7 +1288,7 @@ export default function ProductCreateFlow({
                       <div className="mb-4 flex items-center justify-between gap-4 text-lg leading-[1.2] text-[#111827]">
                         <strong className="font-semibold">Uploading 1 file…</strong>
                         <button
-                          className="inline-flex size-8 items-center justify-center rounded-full text-[#7c8c84] hover:bg-[#f1f6f3] hover:text-[#15563d]"
+                          className="inline-flex size-8 items-center justify-center rounded-full text-[#6b7280] hover:bg-[#f1f6f3] hover:text-[#15563d]"
                           type="button"
                           aria-label="Dismiss upload status"
                           onClick={() => setUploadProgress(null)}
@@ -1300,7 +1300,7 @@ export default function ProductCreateFlow({
                         <span className="inline-flex size-12 flex-none items-center justify-center rounded-xl border border-[#dce7e1] bg-[#f1f7f3] text-[#006047]" aria-hidden="true"><FilePlus2 size={22} /></span>
                         <span className="flex min-w-0 flex-1 flex-col gap-1">
                           <strong className="overflow-hidden text-ellipsis whitespace-nowrap text-sm font-semibold text-[#111827]">{uploadProgress.name}</strong>
-                          <small className="text-[13px] text-[#76857d]">Uploading · {uploadProgress.percent}%</small>
+                          <small className="text-[13px] text-[#6b7280]">Uploading · {uploadProgress.percent}%</small>
                           <span className="mt-[6px] block h-[5px] w-full overflow-hidden rounded-full bg-[#e7efe9]" aria-hidden="true">
                             <span className="block h-full rounded-[inherit] bg-[#006047] transition-[width] duration-200" style={{ width: `${uploadProgress.percent}%` }} />
                           </span>
@@ -1331,7 +1331,7 @@ export default function ProductCreateFlow({
               {deliveryMode === 'uploaded_files' && (
                 <div className="product-create__confirmation">
                   <h3>Buyer confirmation message</h3>
-                  <p className="mt-0 mb-[25px] max-w-[680px] text-sm leading-[1.5] text-[#5f6f65]">Buyers see this after payment is confirmed.</p>
+                  <p className="mt-0 mb-[25px] max-w-[680px] text-sm leading-[1.5] text-[#4b5563]">Buyers see this after payment is confirmed.</p>
                   <label className="field" htmlFor="buyer-confirmation-message">
                     <span className="sr-only">Message to buyers after purchase</span>
                     <textarea
@@ -1352,7 +1352,7 @@ export default function ProductCreateFlow({
           )}
           {type !== 'payment_link' && type !== 'course' && (
             <div className={`product-create__attestation mt-5${fieldErrors.attestation ? ' has-error' : ''}`}>
-              <label className="flex cursor-pointer items-start gap-3 text-[13px] font-medium leading-[1.6] text-[#252a27] [&>input]:mt-[3px] [&>input]:size-[19px] [&>input]:flex-none [&>input]:accent-[#087653]" htmlFor="offer-content-attestation">
+              <label className="flex cursor-pointer items-start gap-3 text-[13px] font-medium leading-[1.6] text-[#111827] [&>input]:mt-[3px] [&>input]:size-[19px] [&>input]:flex-none [&>input]:accent-[#087653]" htmlFor="offer-content-attestation">
                 <Input
                   id="offer-content-attestation"
                   type="checkbox"

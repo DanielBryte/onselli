@@ -32,5 +32,22 @@ export function submissionSchema(input: unknown) {
 export const formSettingsSchema = z.object({
   title: z.string().trim().min(2).max(140), slug: z.string().trim().toLowerCase().min(3).max(100).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   status: z.enum(['draft', 'published']).default('draft'), fields: z.array(formFieldSchema).max(50),
-  settings: z.object({ description: z.string().max(1_000).default(''), buttonText: z.string().trim().min(1).max(40).default('Submit'), successMessage: z.string().max(500).default('Thanks for reaching out.'), redirectUrl: z.string().url().optional(), notificationEmails: z.array(z.string().email()).max(10).default([]), confirmationEmail: z.boolean().default(false), confirmationMessage: z.string().max(500).optional(), closesAt: z.string().datetime().optional(), maxSubmissions: z.number().int().positive().optional(), onePerEmail: z.boolean().default(false), poweredBy: z.boolean().default(true) }).partial().default({}),
+  settings: z.object({
+    description: z.string().max(1_000).default(''),
+    buttonText: z.string().trim().min(1).max(40).default('Submit'),
+    postSubmitAction: z.enum(['message', 'redirect', 'lead_magnet', 'whatsapp']).default('message'),
+    successMessage: z.string().max(500).default('Thanks for reaching out.'),
+    redirectUrl: z.string().url().optional().or(z.literal('')),
+    leadMagnetTitle: z.string().trim().max(120).optional(),
+    leadMagnetUrl: z.string().url().optional().or(z.literal('')),
+    whatsappNumber: z.string().trim().max(25).optional(),
+    whatsappMessage: z.string().trim().max(500).optional(),
+    notificationEmails: z.array(z.string().email()).max(10).default([]),
+    confirmationEmail: z.boolean().default(false),
+    confirmationMessage: z.string().max(500).optional(),
+    closesAt: z.string().datetime().optional(),
+    maxSubmissions: z.number().int().positive().optional(),
+    onePerEmail: z.boolean().default(false),
+    poweredBy: z.boolean().default(true),
+  }).partial().default({}),
 });

@@ -265,7 +265,7 @@ export default function DigitalFileManager({ productId, embedded = false, onDeli
   return <section className={`${embedded ? 'w-full p-0' : `${workspaceContentClass} creator-dashboard__body`} [&_button:focus-visible]:outline-[3px_solid_rgba(56,201,133,.42)] [&_button:focus-visible]:outline-offset-2 [&_a:focus-visible]:outline-[3px_solid_rgba(56,201,133,.42)] [&_a:focus-visible]:outline-offset-2 [&_input:focus-visible]:outline-[3px_solid_rgba(56,201,133,.42)] [&_input:focus-visible]:outline-offset-2`}><div className={`mx-auto w-full ${embedded ? 'max-w-none p-0' : 'max-w-[880px]'}`}>
     {!embedded && <><Link href="/workspace/products" className="inline-flex items-center gap-2 text-[13px] font-semibold text-[#111827] hover:underline"><ArrowLeft size={14}/> Back to products</Link>
     <div className="mt-6"><span className="text-[11px] font-bold uppercase tracking-[.12em] text-[#176644]">Digital download</span><h1 className="mt-2 mb-1.5 break-words text-[clamp(25px,2.4vw,32px)] font-semibold leading-[1.15] tracking-[-.04em] text-ink">{product ? `Files · ${product.title}` : 'Product files'}</h1><p className="mb-0 text-[15px] leading-[1.5] text-muted max-[640px]:text-sm">Choose the files or secure link buyers receive after payment.</p></div></>}
-    {loading ? <p className="mt-7" role="status">Loading delivery details…</p> : !product ? <div className={`grid content-center justify-items-center gap-2 min-h-[230px] p-7 text-center text-[#111827] max-[560px]:min-h-[145px] max-[560px]:p-[18px] ${embedded ? "mt-4" : "mt-6"}`} role="alert"><p className="m-0 max-w-[520px] text-[#748178] text-[11px] leading-[1.5]">{error || 'Digital product not found.'}</p><button type="button" className={`${workspaceButtonClass} ${workspaceButtonOutlineClass} mt-1 min-h-[42px] gap-[7px] px-[15px]`} onClick={() => void retryLoadFiles()}><RefreshCw size={14}/> Try again</button></div> : <>
+    {loading ? <p className="mt-7" role="status">Loading delivery details…</p> : !product ? <div className={`grid content-center justify-items-center gap-2 min-h-[230px] p-7 text-center text-[#111827] max-[560px]:min-h-[145px] max-[560px]:p-[18px] ${embedded ? "mt-4" : "mt-6"}`} role="alert"><p className="m-0 max-w-[520px] text-[#6b7280] text-[11px] leading-[1.5]">{error || 'Digital product not found.'}</p><button type="button" className={`${workspaceButtonClass} ${workspaceButtonOutlineClass} mt-1 min-h-[42px] gap-[7px] px-[15px]`} onClick={() => void retryLoadFiles()}><RefreshCw size={14}/> Try again</button></div> : <>
       <section className="mt-[22px] w-full max-w-none rounded-[15px] border border-[#dfe8e2] bg-white p-[clamp(18px,2.4vw,28px)] shadow-[0_2px_8px_rgba(24,42,30,.035)] max-[640px]:p-[17px]">
         <h2 className="mt-0 text-[18px] font-bold tracking-[-.02em] text-[#111827]">How buyers receive this product</h2>
         <div className="mt-[14px] flex flex-wrap gap-3" role="radiogroup" aria-label="Download delivery method">
@@ -275,7 +275,7 @@ export default function DigitalFileManager({ productId, embedded = false, onDeli
             checked={deliveryMode === 'uploaded_files'}
             onChange={() => setDeliveryMode('uploaded_files')}
             label="Private files"
-            className={`inline-flex min-h-12 items-center gap-2.5 rounded-[10px] border border-[#d8e1dc] bg-[var(--ui-color-surface)] px-4 text-sm font-semibold leading-[1.4] text-[#1b211e] transition-[border-color,background-color,box-shadow] duration-[160ms] hover:border-[#82988b] hover:bg-[#fbfcfb] focus-within:outline-[3px_solid_#cfe5d8] focus-within:outline-offset-2 [&_input[type=radio]]:h-[18px] [&_input[type=radio]]:w-[18px] [&_input[type=radio]]:flex-none [&_input[type=radio]]:m-0 [&_input[type=radio]]:accent-[var(--ui-color-display-strong)] [&_input[type=radio]]:cursor-pointer${deliveryMode === 'uploaded_files' ? ' border-[var(--ui-color-display-strong)] bg-[#f2f7f4] text-[#171d19] shadow-[inset_0_0_0_1px_var(--ui-color-display-strong)]' : ''}`}
+            className={`inline-flex min-h-12 items-center gap-2.5 rounded-[10px] border border-[#d8e1dc] bg-[var(--ui-color-surface)] px-4 text-sm font-semibold leading-[1.4] text-[#111827] transition-[border-color,background-color,box-shadow] duration-[160ms] hover:border-[#82988b] hover:bg-[#fbfcfb] focus-within:outline-[3px_solid_#cfe5d8] focus-within:outline-offset-2 [&_input[type=radio]]:h-[18px] [&_input[type=radio]]:w-[18px] [&_input[type=radio]]:flex-none [&_input[type=radio]]:m-0 [&_input[type=radio]]:accent-[var(--ui-color-display-strong)] [&_input[type=radio]]:cursor-pointer${deliveryMode === 'uploaded_files' ? ' border-[var(--ui-color-display-strong)] bg-[#f2f7f4] text-[#111827] shadow-[inset_0_0_0_1px_var(--ui-color-display-strong)]' : ''}`}
           />
           <ChoiceCard
             name="delivery-mode"
@@ -283,18 +283,18 @@ export default function DigitalFileManager({ productId, embedded = false, onDeli
             checked={deliveryMode === 'external_link'}
             onChange={() => setDeliveryMode('external_link')}
             label="External link"
-            className={`inline-flex min-h-12 items-center gap-2.5 rounded-[10px] border border-[#d8e1dc] bg-[var(--ui-color-surface)] px-4 text-sm font-semibold leading-[1.4] text-[#1b211e] transition-[border-color,background-color,box-shadow] duration-[160ms] hover:border-[#82988b] hover:bg-[#fbfcfb] focus-within:outline-[3px_solid_#cfe5d8] focus-within:outline-offset-2 [&_input[type=radio]]:h-[18px] [&_input[type=radio]]:w-[18px] [&_input[type=radio]]:flex-none [&_input[type=radio]]:m-0 [&_input[type=radio]]:accent-[var(--ui-color-display-strong)] [&_input[type=radio]]:cursor-pointer${deliveryMode === 'external_link' ? ' border-[var(--ui-color-display-strong)] bg-[#f2f7f4] text-[#171d19] shadow-[inset_0_0_0_1px_var(--ui-color-display-strong)]' : ''}`}
+            className={`inline-flex min-h-12 items-center gap-2.5 rounded-[10px] border border-[#d8e1dc] bg-[var(--ui-color-surface)] px-4 text-sm font-semibold leading-[1.4] text-[#111827] transition-[border-color,background-color,box-shadow] duration-[160ms] hover:border-[#82988b] hover:bg-[#fbfcfb] focus-within:outline-[3px_solid_#cfe5d8] focus-within:outline-offset-2 [&_input[type=radio]]:h-[18px] [&_input[type=radio]]:w-[18px] [&_input[type=radio]]:flex-none [&_input[type=radio]]:m-0 [&_input[type=radio]]:accent-[var(--ui-color-display-strong)] [&_input[type=radio]]:cursor-pointer${deliveryMode === 'external_link' ? ' border-[var(--ui-color-display-strong)] bg-[#f2f7f4] text-[#111827] shadow-[inset_0_0_0_1px_var(--ui-color-display-strong)]' : ''}`}
           />
         </div>
         {deliveryMode === 'external_link' ? <div className="mt-[18px]">
           <div className="mt-[17px] grid gap-[7px]"><label className="text-sm font-semibold text-ink-secondary" htmlFor="external-download-url">Redirect URL</label><Input className="min-h-[46px] w-full rounded-[10px] border border-border bg-white px-3 text-sm text-ink outline-none focus:border-brand focus:ring-[3px] focus:ring-brand/15" id="external-download-url" type="url" inputMode="url" autoComplete="url" value={externalUrl} onChange={(event) => setExternalUrl(event.target.value)} placeholder="https://example.com/your-download" maxLength={2048}/><small className="text-xs leading-[1.5] text-muted">Buyers are redirected to this URL after purchase. Use a secure HTTPS address.</small></div>
-          <p className="rounded-[10px] bg-[#eff6f1] px-[15px] py-[13px] text-[11px] leading-[1.6] text-[#586a5f]">Buyers will see this link in their library after payment is confirmed. Onselli does not host or protect content at the destination, and changing this link here cannot revoke access they already have there.</p>
-          {!embedded && <button className={`${workspaceButtonClass} mt-3 bg-[#014733] text-white hover:bg-[#b4ffd3] hover:text-[#042218]`} type="button" onClick={() => void saveDelivery()} disabled={busy || !externalUrl.trim()}>{busy ? 'Saving…' : 'Save external link'}</button>}
+          <p className="rounded-[10px] bg-[#eff6f1] px-[15px] py-[13px] text-[11px] leading-[1.6] text-[#4b5563]">Buyers will see this link in their library after payment is confirmed. Onselli does not host or protect content at the destination, and changing this link here cannot revoke access they already have there.</p>
+          {!embedded && <button className={`${workspaceButtonClass} mt-3 bg-[#014733] text-white hover:bg-[#b4ffd3] hover:text-[#111827]`} type="button" onClick={() => void saveDelivery()} disabled={busy || !externalUrl.trim()}>{busy ? 'Saving…' : 'Save external link'}</button>}
           {error && <p className="rounded-[9px] bg-[#fff0ef] px-[13px] py-[11px] text-xs text-[#a1261e] mt-[15px]" role="alert">{error}</p>}
-          {notice && <p className="rounded-[10px] bg-[#eff6f1] px-[15px] py-[13px] text-[11px] leading-[1.6] text-[#586a5f] mt-[15px]" role="status">{notice}</p>}
-          {files.length > 0 && <p className="rounded-[10px] bg-[#eff6f1] px-[15px] py-[13px] text-[11px] leading-[1.6] text-[#586a5f] mt-3">Your private files remain saved but will not be delivered while external-link mode is active.</p>}
+          {notice && <p className="rounded-[10px] bg-[#eff6f1] px-[15px] py-[13px] text-[11px] leading-[1.6] text-[#4b5563] mt-[15px]" role="status">{notice}</p>}
+          {files.length > 0 && <p className="rounded-[10px] bg-[#eff6f1] px-[15px] py-[13px] text-[11px] leading-[1.6] text-[#4b5563] mt-3">Your private files remain saved but will not be delivered while external-link mode is active.</p>}
         </div> : <>
-        <p className="my-3 mb-[26px] rounded-[10px] bg-[#eff6f1] px-[15px] py-[13px] text-[11px] leading-[1.6] text-[#586a5f] max-[700px]:mb-5">Files stay in private storage. Buyers with a paid order and active access receive a short-lived download link.</p>
+        <p className="my-3 mb-[26px] rounded-[10px] bg-[#eff6f1] px-[15px] py-[13px] text-[11px] leading-[1.6] text-[#4b5563] max-[700px]:mb-5">Files stay in private storage. Buyers with a paid order and active access receive a short-lived download link.</p>
         {!embedded && savedDeliveryMode !== 'uploaded_files' && (
           <Button className="mt-3" type="button" onClick={() => void saveDelivery()} disabled={busy}>
             {busy ? 'Saving…' : 'Save private file delivery'}
@@ -302,18 +302,18 @@ export default function DigitalFileManager({ productId, embedded = false, onDeli
         )}
         <div className="m-0 flex flex-wrap items-center justify-between gap-[18px] max-[700px]:items-start">
           <div className="min-w-0 flex-[1_1_360px]"><h2 className="m-0 text-[18px]">Buyer files <span className={workspaceSectionKickerClass}>{readyCount} of {maxFiles} ready</span></h2><p className="mt-[6px] mb-0">Up to {maxFiles} files, {Math.round(maxFileBytes / 1024 / 1024)} MB each. PDF, ZIP, EPUB, Office documents, audio and images.</p></div>
-          <button className={`${workspaceButtonClass} flex-none bg-[#014733] text-white hover:bg-[#b4ffd3] hover:text-[#042218]`} type="button" onClick={() => void openLibraryPicker()} disabled={busy || files.length >= maxFiles}><FilePlus2 size={15}/> Add files</button>
+          <button className={`${workspaceButtonClass} flex-none bg-[#014733] text-white hover:bg-[#b4ffd3] hover:text-[#111827]`} type="button" onClick={() => void openLibraryPicker()} disabled={busy || files.length >= maxFiles}><FilePlus2 size={15}/> Add files</button>
         </div>
         <Input ref={inputRef} type="file" multiple={!replaceFileId} accept={ACCEPTED_FILES} onChange={(event) => { const selected = Array.from(event.target.files ?? []); event.target.value = ''; void uploadFiles(selected, replaceTargetRef.current); }} hidden />
         {files.length ? <div className="mt-[18px] grid gap-0 overflow-hidden rounded-[11px] border border-[#e1e9e3]">{files.map((file) => <article className="flex min-h-[68px] flex-wrap items-center gap-3 border-b border-[#e8eee9] bg-white px-[14px] py-3 last:border-b-0 max-[640px]:items-start" key={file.id}>
-          <FileDown size={18} aria-hidden="true"/><div className="min-w-0 flex-1"><strong className="block [overflow-wrap:anywhere]">{file.file_name}</strong><small className="mt-1 block text-xs leading-[1.4] text-[#68776e]">{fileSize(file.size_bytes)} · {file.status === 'READY' ? 'Ready for buyers' : 'Upload incomplete'}</small></div>
+          <FileDown size={18} aria-hidden="true"/><div className="min-w-0 flex-1"><strong className="block [overflow-wrap:anywhere]">{file.file_name}</strong><small className="mt-1 block text-xs leading-[1.4] text-[#4b5563]">{fileSize(file.size_bytes)} · {file.status === 'READY' ? 'Ready for buyers' : 'Upload incomplete'}</small></div>
           {file.status === 'READY' && <Button variant="secondary" size="sm" type="button" disabled={busy} onClick={() => openFilePicker(file.id)} aria-label={`Replace ${file.file_name}`}><RefreshCw size={14}/> Replace</Button>}
           <Button variant={file.status === 'READY' ? 'danger' : 'secondary'} size="sm" type="button" disabled={busy} onClick={() => setFileToRemove(file)} aria-label={`Remove ${file.status === 'READY' ? '' : 'incomplete '}${file.file_name}`}><Trash2 size={14}/> Remove</Button>
         </article>)}</div> : <div className="mt-5 rounded-[11px] border border-dashed border-[#cbd9d0] bg-[#fafcfb] px-[18px] py-6 text-center"><h3 className="mb-2 mt-0 text-base">No files added</h3><p className="mx-auto mb-[18px] mt-0 max-w-[420px] text-sm leading-[1.7] text-muted">Add at least one file before publishing. Buyers get every ready file in their library after payment is confirmed.</p><button className={`${workspaceButtonClass} ${workspaceButtonOutlineClass}`} type="button" onClick={() => void openLibraryPicker()} disabled={busy}><Upload size={15}/> Choose files</button></div>}
         {busy && activeFile && <div className="mt-4" aria-live="polite"><p className="mb-[7px]"><LoaderCircle size={14} className="animate-spin"/> Uploading {activeFile}{progress !== null ? ` · ${progress}%` : '…'}</p><progress value={progress ?? 0} max={100} className="w-full" /></div>}
         {error && <p className="rounded-[9px] bg-[#fff0ef] px-[13px] py-[11px] text-xs text-[#a1261e] mt-[15px]" role="alert">{error}</p>}
-        {notice && <p className="rounded-[10px] bg-[#eff6f1] px-[15px] py-[13px] text-[11px] leading-[1.6] text-[#586a5f] mt-[15px]" role="status">{notice}</p>}
-        {productIsPublished && <p className="rounded-[10px] bg-[#eff6f1] px-[15px] py-[13px] text-[11px] leading-[1.6] text-[#586a5f] mt-4">Your sales page is live. New buyers receive these files after payment confirmation. Removing a file also removes it from future downloads by existing buyers.</p>}
+        {notice && <p className="rounded-[10px] bg-[#eff6f1] px-[15px] py-[13px] text-[11px] leading-[1.6] text-[#4b5563] mt-[15px]" role="status">{notice}</p>}
+        {productIsPublished && <p className="rounded-[10px] bg-[#eff6f1] px-[15px] py-[13px] text-[11px] leading-[1.6] text-[#4b5563] mt-4">Your sales page is live. New buyers receive these files after payment confirmation. Removing a file also removes it from future downloads by existing buyers.</p>}
         </>}
       </section>
       {!productIsPublished && !embedded && (
@@ -331,7 +331,7 @@ export default function DigitalFileManager({ productId, embedded = false, onDeli
                 : 'Add at least one verified file to publish this download.'}
           </p>
           {deliveryMode === 'uploaded_files' && (
-            <label className="my-[14px] mb-[18px] flex cursor-pointer items-start gap-[10px] rounded-[10px] border border-[#e1e9e3] bg-[#f8faf8] px-[14px] py-3 text-sm font-[550] leading-[1.45] text-[#35463c] [&>input]:mx-0 [&>input]:mt-px [&>input]:mb-0 [&>input]:h-[17px] [&>input]:w-[17px] [&>input]:flex-none [&>input]:accent-[#07573d]">
+            <label className="my-[14px] mb-[18px] flex cursor-pointer items-start gap-[10px] rounded-[10px] border border-[#e1e9e3] bg-[#f8faf8] px-[14px] py-3 text-sm font-[550] leading-[1.45] text-[#374151] [&>input]:mx-0 [&>input]:mt-px [&>input]:mb-0 [&>input]:h-[17px] [&>input]:w-[17px] [&>input]:flex-none [&>input]:accent-[#07573d]">
               <Input
                 type="checkbox"
                 checked={publishAfterUpload}
@@ -340,7 +340,7 @@ export default function DigitalFileManager({ productId, embedded = false, onDeli
               Publish automatically after an upload is verified
             </label>
           )}
-          <label className="my-[14px] mb-[18px] flex cursor-pointer items-start gap-[10px] rounded-[10px] border border-[#e1e9e3] bg-[#f8faf8] px-[14px] py-3 text-sm font-[550] leading-[1.45] text-[#35463c] [&>input]:mx-0 [&>input]:mt-px [&>input]:mb-0 [&>input]:h-[17px] [&>input]:w-[17px] [&>input]:flex-none [&>input]:accent-[#07573d]">
+          <label className="my-[14px] mb-[18px] flex cursor-pointer items-start gap-[10px] rounded-[10px] border border-[#e1e9e3] bg-[#f8faf8] px-[14px] py-3 text-sm font-[550] leading-[1.45] text-[#374151] [&>input]:mx-0 [&>input]:mt-px [&>input]:mb-0 [&>input]:h-[17px] [&>input]:w-[17px] [&>input]:flex-none [&>input]:accent-[#07573d]">
             <Input
               type="checkbox"
               required
@@ -353,7 +353,7 @@ export default function DigitalFileManager({ productId, embedded = false, onDeli
             </span>
           </label>
           <button
-            className={`${workspaceButtonClass} bg-[#014733] text-white hover:bg-[#b4ffd3] hover:text-[#042218]`}
+            className={`${workspaceButtonClass} bg-[#014733] text-white hover:bg-[#b4ffd3] hover:text-[#111827]`}
             type="button"
             onClick={() => void publishOffer()}
             disabled={busy || !hasConfiguredDelivery() || !contentAttested}
@@ -379,7 +379,7 @@ export default function DigitalFileManager({ productId, embedded = false, onDeli
       />
       <Dialog open={Boolean(fileToRemove)} onOpenChange={(open) => { if (!open) setFileToRemove(null); }} title="Remove product file" describedBy="product-file-remove-description" className="!w-[min(calc(100%_-_32px),500px)] !rounded-[20px] !p-[30px] max-[600px]:!rounded-[18px] max-[600px]:!px-5 max-[600px]:!py-6" overlayClassName="!z-40 !bg-[rgba(13,27,21,.34)] !p-6 max-[600px]:!p-3">
         <button type="button" className="absolute top-[14px] right-[14px] z-10 grid size-9 cursor-pointer place-items-center rounded-lg bg-[#f4f5f4] p-0 text-[#111827] hover:bg-[#e9ecea] hover:text-[#17191a] disabled:cursor-not-allowed" aria-label="Close" onClick={() => setFileToRemove(null)}><X size={18}/></button>
-        <div className="grid pr-[30px] [&_h2]:m-0 [&_h2]:text-[23px] [&_h2]:font-[650] [&_h2]:leading-[1.25] [&_h2]:tracking-[-.035em] [&_h2]:text-[#17191a] [&_p]:mt-[10px] [&_p]:mb-0 [&_p]:text-sm [&_p]:leading-[1.6] [&_p]:[overflow-wrap:anywhere] [&_p]:text-[#606a64] [&_strong]:text-[#17191a]"><h2>Remove this file?</h2><p id="product-file-remove-description"><strong>{fileToRemove?.file_name}</strong> will be removed from this product’s buyer delivery. The upload will remain in your Media Library.</p></div>
+        <div className="grid pr-[30px] [&_h2]:m-0 [&_h2]:text-[23px] [&_h2]:font-[650] [&_h2]:leading-[1.25] [&_h2]:tracking-[-.035em] [&_h2]:text-[#17191a] [&_p]:mt-[10px] [&_p]:mb-0 [&_p]:text-sm [&_p]:leading-[1.6] [&_p]:[overflow-wrap:anywhere] [&_p]:text-[#4b5563] [&_strong]:text-[#17191a]"><h2>Remove this file?</h2><p id="product-file-remove-description"><strong>{fileToRemove?.file_name}</strong> will be removed from this product’s buyer delivery. The upload will remain in your Media Library.</p></div>
         <footer className="mt-[22px] flex justify-end gap-[10px] border-t border-[#edf0ee] pt-[14px]"><Button variant="secondary" onClick={() => setFileToRemove(null)} disabled={busy}>Cancel</Button><Button variant="danger" onClick={() => fileToRemove && void removeFile(fileToRemove)} disabled={busy}>{busy ? 'Removing…' : <><Trash2 size={15}/> Remove file</>}</Button></footer>
       </Dialog>
     </>}

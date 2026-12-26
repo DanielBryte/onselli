@@ -8,6 +8,14 @@ import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { Turnstile } from '@marsidev/react-turnstile';
 import type { FormField } from '@/src/server/forms/validation';
 
+type PostSubmitResult = {
+  action?: 'message' | 'redirect' | 'lead_magnet' | 'whatsapp';
+  message?: string;
+  redirectUrl?: string;
+  leadMagnetTitle?: string;
+  leadMagnetUrl?: string;
+  whatsappUrl?: string;
+};
 type FormSettings = { description?: string; buttonText?: string; successMessage?: string; redirectUrl?: string; poweredBy?: boolean };
 export function PublicForm({ creatorSlug, creatorName, formSlug, title, fields, settings }: { creatorSlug: string; creatorName: string; formSlug: string; title: string; fields: unknown; settings: unknown }) {
   const formFields = (Array.isArray(fields) ? fields : []) as FormField[];
@@ -19,6 +27,7 @@ export function PublicForm({ creatorSlug, creatorName, formSlug, title, fields, 
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [success, setSuccess] = useState('');
+  const [postSubmit, setPostSubmit] = useState<PostSubmitResult | null>(null);
 
   function update(field: FormField, value: string | string[]) { setValues((current) => ({ ...current, [field.id]: value })); }
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -30,8 +39,11 @@ export function PublicForm({ creatorSlug, creatorName, formSlug, title, fields, 
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || 'Your response could not be sent.');
-      if (config.redirectUrl) { window.location.assign(config.redirectUrl); return; }
-      setSuccess(result.message || config.successMessage || 'Thanks for reaching out.');
+      const ps = (result.postSubmit ?? null) as PostSubmitResult | null;
+      if (ps?.action === 'redirect' && ps.redirectUrl) { window.location.assign(ps.redirectUrl); return; }
+      if (!ps && config.redirectUrl) { window.location.assign(config.redirectUrl); return; }
+      setPostSubmit(ps);
+      setSuccess(ps?.message || result.message || config.successMessage || 'Thanks for reaching out.');
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Your response could not be sent.'); }
     finally { setBusy(false); }
   }
@@ -40,7 +52,7 @@ export function PublicForm({ creatorSlug, creatorName, formSlug, title, fields, 
     <header className="mx-auto flex max-w-[900px] items-center justify-between py-5"><Link className="text-xs font-extrabold text-ink" href={'/c/' + creatorSlug}>{creatorName}</Link><span className="text-[9px] text-muted">Secure form</span></header>
     <section className="mx-auto mt-[35px] max-w-[650px] rounded-[17px] border border-[#e4ebe2] bg-white p-[clamp(22px,5vw,42px)] shadow-[0_22px_70px_rgba(37,66,39,0.07)]">
       <span className="inline-block text-[10px] font-extrabold uppercase tracking-[.15em] text-display">{creatorName}</span><h1 className="my-[10px] text-[clamp(27px,5vw,40px)] font-[650] tracking-[-0.06em] text-ink">{title}</h1>{config.description && <p className="mb-[21px] text-[11px] leading-[1.75] text-muted">{config.description}</p>}
-      {success ? <div className="grid justify-items-center px-[10px] py-[50px] text-center text-success"><CheckCircle2 size={28}/><h2 className="my-[15px] mb-[5px] text-xl text-ink">Response received</h2><p className="text-[11px] leading-[1.7] text-muted">{success}</p></div> : <form className="grid gap-[15px]" onSubmit={submit}>
+      {success ? <div className="grid justify-items-center px-[10px] py-[50px] text-center text-success"><CheckCircle2 size={28}/><h2 className="my-[15px] mb-[5px] text-xl text-ink">Response received</h2><p className="text-[11px] leading-[1.7] text-muted">{success}</p>{postSubmit?.action === 'lead_magnet' && postSubmit.leadMagnetUrl && <a className="mt-5 inline-flex min-h-[42px] items-center justify-center gap-2 rounded-full bg-[#174f37] px-5 text-xs font-bold text-white no-underline shadow-[0_4px_10px_#174f3718] transition-colors hover:bg-[#0d6140]" href={postSubmit.leadMagnetUrl} target="_blank" rel="noopener noreferrer">{postSubmit.leadMagnetTitle || 'Unlock your download'}<ArrowRight size={15}/></a>}{postSubmit?.action === 'whatsapp' && postSubmit.whatsappUrl && <a className="mt-5 inline-flex min-h-[42px] items-center justify-center gap-2 rounded-full bg-[#174f37] px-5 text-xs font-bold text-white no-underline shadow-[0_4px_10px_#174f3718] transition-colors hover:bg-[#0d6140]" href={postSubmit.whatsappUrl} target="_blank" rel="noopener noreferrer">Continue on WhatsApp<ArrowRight size={15}/></a>}</div> : <form className="grid gap-[15px]" onSubmit={submit}>
         {formFields.map((field) => <label className="grid gap-[6px] text-[10px] font-bold text-ink-secondary" key={field.id}><span className="flex justify-between gap-[10px]">{field.label}{field.required && <i className="text-[8px] font-medium not-italic text-disabled">Required</i>}</span>{field.helpText && <small className="text-[8px] font-medium text-disabled">{field.helpText}</small>}
           {field.type === 'long_text' ? <textarea className="min-h-[105px] w-full resize-y rounded-lg border border-border bg-white px-3 py-[10px] text-[10px] font-normal leading-[1.65] text-ink outline-none focus:border-brand" required={field.required} maxLength={5000} placeholder={field.placeholder} value={String(values[field.id] ?? '')} onChange={(event) => update(field, event.target.value)}/> :
           field.type === 'dropdown' ? <WorkspaceSelect className="!min-h-[43px] !w-full !rounded-lg !border-border !bg-white !px-3 !py-[10px] !text-[10px] !font-normal !text-ink" required={field.required} value={String(values[field.id] ?? '')} onChange={(event) => update(field, event.target.value)}><option value="">Select an option</option>{field.options?.map((option) => <option value={option} key={option}>{option}</option>)}</WorkspaceSelect> :

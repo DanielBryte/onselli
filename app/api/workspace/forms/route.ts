@@ -1,8 +1,8 @@
-import { desc, eq } from 'drizzle-orm';
+import { and, count, desc, eq } from 'drizzle-orm';
 import { NextResponse } from 'next/server';
 import { AuthorizationError, requireCreator } from '@/src/server/auth/permissions';
 import { getDatabase } from '@/src/server/db';
-import { auditLogs, forms } from '@/src/server/db/schema';
+import { auditLogs, formSubmissions, forms } from '@/src/server/db/schema';
 import { formSettingsSchema } from '@/src/server/forms/validation';
 
 export const runtime = 'nodejs';
@@ -10,8 +10,16 @@ export const runtime = 'nodejs';
 export async function GET() {
   try {
     const { creator } = await requireCreator();
-    const result = await getDatabase().select().from(forms).where(eq(forms.creatorId, creator.id)).orderBy(desc(forms.createdAt));
-    return NextResponse.json({ creatorSlug: creator.slug, forms: result }, { headers: { 'Cache-Control': 'private, no-store' } });
+    const db = getDatabase();
+    const result = await db.select().from(forms).where(eq(forms.creatorId, creator.id)).orderBy(desc(forms.createdAt));
+    const convertedRows = await db
+      .select({ formId: formSubmissions.formId, total: count() })
+      .from(formSubmissions)
+      .where(and(eq(formSubmissions.creatorId, creator.id), eq(formSubmissions.status, 'converted')))
+      .groupBy(formSubmissions.formId);
+    const convertedMap = new Map(convertedRows.map((row) => [row.formId, Number(row.total)]));
+    const enriched = result.map((form) => ({ ...form, convertedCount: convertedMap.get(form.id) ?? 0 }));
+    return NextResponse.json({ creatorSlug: creator.slug, forms: enriched }, { headers: { 'Cache-Control': 'private, no-store' } });
   } catch (error) {
     if (error instanceof AuthorizationError) return NextResponse.json({ error: error.message }, { status: 401 });
     console.error('Creator forms list failed', error);

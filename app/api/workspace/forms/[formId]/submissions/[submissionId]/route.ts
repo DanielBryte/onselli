@@ -12,7 +12,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ fo
     const { formId, submissionId } = await params;
     const body = await request.json().catch(() => null);
     const status = body?.status;
-    if (!['new','read','archived'].includes(status)) return NextResponse.json({ error: 'Choose a valid response status.' }, { status: 400 });
+    if (!['new', 'contacted', 'qualified', 'converted', 'read', 'archived'].includes(status)) return NextResponse.json({ error: 'Choose a valid response status.' }, { status: 400 });
     const [updated] = await getDatabase().update(formSubmissions).set({ status, updatedAt: new Date() }).where(and(eq(formSubmissions.id, submissionId), eq(formSubmissions.formId, formId), eq(formSubmissions.creatorId, creator.id))).returning({ id: formSubmissions.id, status: formSubmissions.status });
     if (!updated) return NextResponse.json({ error: 'Submission not found.' }, { status: 404 });
     await getDatabase().insert(auditLogs).values({ actorUserId: session.user.id, action: 'form_submission.status', entityType: 'form_submission', entityId: updated.id, after: { status: updated.status } });
