@@ -10,3 +10,11 @@ coverage/
 env.md
 *.env.md
 *.tsbuildinfo
+
+# OpenNext
+.open-next
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example

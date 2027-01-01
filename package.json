@@ -8,8 +8,8 @@
     "packages/validation"
   ],
   "scripts": {
-    "dev": "next dev",
     "build": "next build",
+    "dev": "next dev",
     "test": "node --test",
     "typecheck": "tsc --noEmit",
     "lint": "next lint",
@@ -18,7 +18,11 @@
     "db:studio": "node scripts/drizzle-cli.cjs studio",
     "jobs:sync-schedules": "node scripts/sync-workflow-schedules.mjs",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload",
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1150.0",
@@ -30,6 +34,7 @@
     "@hookform/resolvers": "6.0.0",
     "@marsidev/react-turnstile": "1.6.3",
     "@neondatabase/serverless": "1.2.0",
+    "@opennextjs/cloudflare": "^1.21.2",
     "@playwright/test": "1.64.1",
     "@radix-ui/react-dialog": "1.3.1",
     "@radix-ui/react-select": "2.4.1",
@@ -74,6 +79,7 @@
     "postcss": "^8.4.31",
     "prettier": "^3.5.3",
     "tailwindcss": "^4.3.3",
-    "typescript": "^5.8.3"
+    "typescript": "^5.8.3",
+    "wrangler": "^4.177.0"
   }
 }
